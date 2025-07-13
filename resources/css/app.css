@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+.nav-bg{
+  background: #a31d1d;
+  background: linear-gradient(277deg, rgba(163, 29, 29, 1) 19%, rgba(240, 142, 113, 1) 55%, rgba(250, 213, 102, 1) 81%);
+}
+/* Personalizaciones FullCalendar */
+:root {
+  --fc-event-bg-color: #3b82f6;
+  --fc-event-text-color: #fff;
+  --fc-today-bg-color: #f0f9ff;
+}
+
+/* Cambiar fuente y color del título */
+.fc .fc-toolbar-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #6b7280; /* Azul oscuro */
+}
+
+/* Cambiar estilo de los botones */
+.fc .fc-button {
+  background-color: #6b7280; /* Azul Tailwind */
+  color: #ffffff;
+  border: none;
+  border-radius: 0.375rem; /* rounded-md */
+  padding: 0.4rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* Cambiar color al hacer hover */
+.fc .fc-button:hover {
+  background-color: #6b7280;
+}
+
+/* Botón activo */
+.fc .fc-button-active {
+  background-color: #6b7280;
+}
+
