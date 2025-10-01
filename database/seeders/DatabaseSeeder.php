@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call(MencionSeeder::class);
         $this->call(RolYPermisoSeeder::class);
         $this->call(UserSeeder::class);
+        $this->call(ReclutamientoPermissionsSeeder::class); // Nuevo seeder para permisos de reclutamiento
 
 
         // User::factory()->create([
