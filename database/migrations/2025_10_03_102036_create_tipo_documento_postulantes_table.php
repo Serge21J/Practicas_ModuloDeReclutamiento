@@ -6,13 +6,13 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('usuarios', function (Blueprint $table) {
+        Schema::create('tipo_documento_postulantes', function (Blueprint $table) {
             $table->id();
+            $table->string('nombre')->unique(); // E.g., CV, Certificado, Carta (RF16)
+            $table->string('descripcion')->nullable();
+            $table->tinyInteger('estado')->default(1);
             $table->timestamps();
         });
     }
@@ -22,6 +22,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('usuarios');
+        Schema::dropIfExists('tipo_documento_postulantes');
     }
 };

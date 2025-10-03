@@ -306,84 +306,130 @@
                         </ul>
                     </li>
                     
-                    {{-- ------------------------------------------------------------------------------------------------------ --}}
-                    {{-- NUEVO MÓDULO: RECLUTAMIENTO (Se sugiere usar el permiso 'ver_modulo_reclutamiento') --}}
-                    {{-- ------------------------------------------------------------------------------------------------------ --}}
+                    {{-- ===============================
+                        MÓDULO: RECLUTAMIENTO
+                    ================================= --}}
                     @can('ver_modulo_reclutamiento')
                     <li x-data="{ open: false }">
-                        <button @click="open = !open" type="button"
-                            class="flex items-center w-full p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
-                            {{-- Icono de Reclutamiento (ej. un usuario con un signo +) --}}
-                            <svg class="shrink-0 w-5 h-5 text-gray-500 dark:text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                                <path fill-rule="evenodd" d="M8.25 6.75a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0ZM15.75 9c.035.031.066.066.095.101a11.192 11.192 0 0 1-7.79 0c.03-.035.06-.07.095-.101ZM12 1.5a.75.75 0 0 1 .75.75V3h3.75a.75.75 0 0 1 0 1.5h-3.75v3.75a.75.75 0 0 1-1.5 0V4.5H7.5a.75.75 0 0 1 0-1.5h3.75V2.25a.75.75 0 0 1 .75-.75ZM.75 12a.75.75 0 0 1 .75-.75H3a.75.75 0 0 1 0 1.5H1.5a.75.75 0 0 1-.75-.75Zm1.5 6.75a.75.75 0 0 1 .75-.75h18a.75.75 0 0 1 0 1.5H3a.75.75 0 0 1-.75-.75ZM15 12a.75.75 0 0 1 .75-.75h3.75a.75.75 0 0 1 0 1.5H15.75a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" />
-                            </svg>
-                            <span class="flex-1 ms-3 text-left whitespace-nowrap">Reclutamiento</span>
-                            <svg :class="{ 'rotate-180': open }"
-                                class="w-4 h-4 transition-transform duration-200 ms-auto text-gray-400" fill="none"
-                                stroke="currentColor" viewBox="0 0 24 24">
+                        <button @click="open = !open"
+                            class="flex items-center p-2 w-full text-sm font-semibold text-gray-900 rounded-lg 
+                                dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                            <svg class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="currentColor"
+                                viewBox="0 0 20 20"><path d="M4 3h12a1 1 0 011 1v12a1 1 0 01-1 1H4a1 
+                                1 0 01-1-1V4a1 1 0 011-1z" /></svg>
+                            <span class="ml-3">Reclutamiento</span>
+                            <svg class="w-3 h-3 ml-auto transform transition-transform duration-200"
+                                :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
-                        
-                        <ul x-show="open" x-transition class="py-1 space-y-1 pl-6 mt-1">
+
+                        <ul x-show="open" class="ml-6 space-y-2 mt-2" x-cloak>
                             
                             {{-- PROCESOS --}}
-                            @can('ver_procesos_reclutamiento')
                             <li x-data="{ subOpen: false }">
                                 <button @click="subOpen = !subOpen"
-                                    class="flex items-center justify-between w-full p-2 text-sm text-gray-700 rounded-lg dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">
-                                    Procesos
-                                    <svg :class="{ 'rotate-180': subOpen }" class="w-3 h-3 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    class="flex items-center p-2 w-full text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 
+                                        dark:hover:bg-gray-700 rounded transition">
+                                    <span class="ml-2 font-semibold">Procesos</span>
+                                    <svg class="w-3 h-3 ml-auto transform transition-transform duration-200"
+                                        :class="{ 'rotate-180': subOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7" />
                                     </svg>
                                 </button>
-                                <ul x-show="subOpen" x-transition class="pl-4 space-y-1 mt-1">
+                                <ul x-show="subOpen" class="ml-4 space-y-1 mt-1" x-cloak>
                                     @can('ver_vacantes')
-                                    <li><a href="{{ route('reclutamiento.vacantes.index') }}" class="block p-2 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Vacantes</a></li>
+                                    <li><a href="{{ route('reclutamiento.vacantes.index') }}"
+                                        class="block p-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Vacantes</a></li>
                                     @endcan
+
                                     @can('ver_postulantes')
-                                    <li><a href="{{ route('reclutamiento.postulantes.index') }}" class="block p-2 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Postulantes</a></li>
+                                    <li><a href="{{ route('reclutamiento.postulantes.index') }}"
+                                        class="block p-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Postulantes</a></li>
                                     @endcan
+
                                     @can('ver_postulaciones')
-                                    <li><a href="{{ route('reclutamiento.postulaciones.index') }}" class="block p-2 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Flujo de Postulación</a></li>
+                                    <li><a href="{{ route('reclutamiento.postulaciones.index') }}"
+                                        class="block p-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Postulaciones</a></li>
+                                    @endcan
+
+                                    @can('ver_documentos_postulante')
+                                    <li><a href="{{ route('reclutamiento.documentos.index') }}"
+                                        class="block p-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Documentos</a></li>
+                                    @endcan
+
+                                    @can('ver_entrevistas')
+                                    <li><a href="{{ route('reclutamiento.entrevistas.index') }}"
+                                        class="block p-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Entrevistas</a></li>
+                                    @endcan
+
+                                    @can('ver_evaluaciones')
+                                    <li><a href="{{ route('reclutamiento.evaluaciones.index') }}"
+                                        class="block p-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Evaluaciones</a></li>
+                                    @endcan
+
+                                    @can('ver_observaciones')
+                                    <li><a href="{{ route('reclutamiento.observaciones.index') }}"
+                                        class="block p-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Observaciones</a></li>
                                     @endcan
                                 </ul>
                             </li>
-                            @endcan
 
                             {{-- CATÁLOGOS --}}
-                            @can('ver_catalogos_reclutamiento')
                             <li x-data="{ subOpen: false }">
                                 <button @click="subOpen = !subOpen"
-                                    class="flex items-center justify-between w-full p-2 text-sm text-gray-700 rounded-lg dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">
-                                    Catálogos
-                                    <svg :class="{ 'rotate-180': subOpen }" class="w-3 h-3 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    class="flex items-center p-2 w-full text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 
+                                        dark:hover:bg-gray-700 rounded transition">
+                                    <span class="ml-2 font-semibold">Catálogos</span>
+                                    <svg class="w-3 h-3 ml-auto transform transition-transform duration-200"
+                                        :class="{ 'rotate-180': subOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7" />
                                     </svg>
                                 </button>
-                                <ul x-show="subOpen" x-transition class="pl-4 space-y-1 mt-1">
-                                    @can('gestionar_estados_postulacion')
-                                    <li><a href="{{ route('reclutamiento.catalogos.estados') }}" class="block p-2 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Estados Postulación</a></li>
+                                <ul x-show="subOpen" class="ml-4 space-y-1 mt-1" x-cloak>
+                                    @can('ver_estados_postulacion')
+                                    <li><a href="{{ route('reclutamiento.estados.index') }}"
+                                        class="block p-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Estados de Postulación</a></li>
                                     @endcan
-                                    @can('gestionar_tipos_documento')
-                                    <li><a href="{{ route('reclutamiento.catalogos.tipos-documento') }}" class="block p-2 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Tipos Documento</a></li>
+
+                                    @can('ver_tipos_documentos')
+                                    <li><a href="{{ route('reclutamiento.tipos-documentos.index') }}"
+                                        class="block p-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Tipos de Documento</a></li>
                                     @endcan
-                                    @can('gestionar_fuentes_reclutamiento')
-                                    <li><a href="{{ route('reclutamiento.catalogos.fuentes') }}" class="block p-2 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Fuentes Reclutamiento</a></li>
+
+                                    @can('ver_fuentes_reclutamiento')
+                                    <li><a href="{{ route('reclutamiento.fuentes.index') }}"
+                                        class="block p-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Fuentes de Reclutamiento</a></li>
                                     @endcan
                                 </ul>
                             </li>
-                            @endcan
 
-                            {{-- INFRAESTRUCTURA (Gestión de Usuarios) --}}
-                            @can('gestionar_usuarios_reclutamiento')
-                            <li><a href="{{ route('reclutamiento.usuarios') }}" class="block p-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Usuarios del Módulo</a></li>
-                            @endcan
+                            {{-- GESTIÓN --}}
+                            <li x-data="{ subOpen: false }">
+                                <button @click="subOpen = !subOpen"
+                                    class="flex items-center p-2 w-full text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 
+                                        dark:hover:bg-gray-700 rounded transition">
+                                    <span class="ml-2 font-semibold">Gestión</span>
+                                    <svg class="w-3 h-3 ml-auto transform transition-transform duration-200"
+                                        :class="{ 'rotate-180': subOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                                <ul x-show="subOpen" class="ml-4 space-y-1 mt-1" x-cloak>
+                                    @can('ver_usuarios_reclutamiento')
+                                    <li><a href="{{ route('reclutamiento.usuarios.index') }}"
+                                        class="block p-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Usuarios</a></li>
+                                    @endcan
+                                </ul>
+                            </li>
                         </ul>
                     </li>
                     @endcan
-                    {{-- ------------------------------------------------------------------------------------------------------ --}}
+                        {{-- ------------------------------------------------------------------------------------------------------ --}}
 
 
                     @can('ver_inventario')
