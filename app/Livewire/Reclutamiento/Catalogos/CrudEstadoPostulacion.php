@@ -4,42 +4,44 @@ namespace App\Livewire\Reclutamiento\Catalogos;
 
 use App\Models\EstadoPostulacion;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class CrudEstadoPostulacion extends Component
 {
-    // Propiedades para el formulario
+    use WithPagination;
+
+    // 🧩 Propiedades
     public $estado_id;
     public $nombre;
     public $descripcion;
-    public $estado = 1; // Default a activo (1)
+    public $estado = 1;
     public $isModalOpen = false;
 
-    // Mensajes personalizados para la validación
+    // 🔍 Filtros y búsqueda
+    public $search = '';
+    public $filtro_estado = '';
+
+    // 📋 Lista de nombres válidos
+    public $nombres_validos = ['Postulado', 'Evaluado', 'Rechazado', 'Aprobado', 'Contratado'];
+
+    // 🧾 Mensajes personalizados
     protected $messages = [
         'nombre.required' => 'El nombre del estado es obligatorio.',
-        'nombre.unique' => 'Ya existe un estado de postulación con este nombre.',
+        'nombre.in' => 'El nombre debe ser uno de los valores permitidos: Postulado, Evaluado, Rechazado, Aprobado o Contratado.',
         'estado.required' => 'El estado (Activo/Inactivo) es obligatorio.',
     ];
 
-    // Propiedades de validación base
+    // 📜 Reglas de validación
     protected function rules()
     {
-        // Regla base para el nombre
-        $uniqueRule = 'required|string|max:255|unique:estado_postulacions,nombre';
-
-        // Si existe un ID, ajustamos la regla para ignorar el registro actual
-        if ($this->estado_id) {
-            $uniqueRule .= ',' . $this->estado_id;
-        }
-
         return [
-            'nombre' => $uniqueRule,
+            'nombre' => 'required|string|in:Postulado,Evaluado,Rechazado,Aprobado,Contratado',
             'descripcion' => 'nullable|string|max:500',
             'estado' => 'required|in:0,1',
         ];
     }
 
-    // Método para resetear las propiedades del formulario y cerrar el modal
+    // 🧹 Resetear formulario
     public function resetForm()
     {
         $this->estado_id = null;
@@ -47,41 +49,42 @@ class CrudEstadoPostulacion extends Component
         $this->descripcion = '';
         $this->estado = 1;
         $this->isModalOpen = false;
-        $this->resetValidation(); // Limpia los errores de validación
+        $this->resetValidation();
     }
 
-    // Abre el modal para crear un nuevo registro
+    // ➕ Crear
     public function create()
     {
         $this->resetForm();
         $this->isModalOpen = true;
     }
 
-    // Método para guardar/actualizar el registro
+    // 💾 Guardar o actualizar
     public function store()
     {
-        // La validación se realiza usando el método rules() que maneja la unicidad condicional
         $this->validate();
 
-        // CORRECCIÓN: Usar el modelo EstadoPostulacion
-        EstadoPostulacion::updateOrCreate(['id' => $this->estado_id], [
-            'nombre' => $this->nombre,
-            'descripcion' => $this->descripcion,
-            'estado' => $this->estado,
-        ]);
+        EstadoPostulacion::updateOrCreate(
+            ['id' => $this->estado_id],
+            [
+                'nombre' => $this->nombre,
+                'descripcion' => $this->descripcion,
+                'estado' => $this->estado,
+            ]
+        );
 
         session()->flash('message', 
-            $this->estado_id ? 'Estado de Postulación actualizado exitosamente.' : 'Estado de Postulación creado exitosamente.');
+            $this->estado_id ? 'Estado de Postulación actualizado exitosamente.' : 'Estado de Postulación creado exitosamente.'
+        );
 
         $this->resetForm();
     }
 
-    // Método para editar un registro
+    // ✏️ Editar
     public function edit($id)
     {
-        // CORRECCIÓN: Usar el modelo EstadoPostulacion
         $estado = EstadoPostulacion::findOrFail($id);
-        
+
         $this->estado_id = $id;
         $this->nombre = $estado->nombre;
         $this->descripcion = $estado->descripcion;
@@ -89,18 +92,36 @@ class CrudEstadoPostulacion extends Component
         $this->isModalOpen = true;
     }
 
+    // 🗑️ Eliminar
     public function delete($id)
     {
-        // CORRECCIÓN: Usar el modelo EstadoPostulacion
-        EstadoPostulacion::find($id)->delete();
+        EstadoPostulacion::find($id)?->delete();
         session()->flash('message', 'Estado de Postulación eliminado exitosamente.');
     }
-    // Renderiza la vista con los datos
+
+    // 🔍 Render con filtros dinámicos
     public function render()
     {
-        $estados = EstadoPostulacion::all();
+        $query = EstadoPostulacion::query();
+
+        // Filtro búsqueda por nombre o descripción
+        if ($this->search) {
+            $query->where(function ($q) {
+                $q->where('nombre', 'like', '%' . $this->search . '%')
+                  ->orWhere('descripcion', 'like', '%' . $this->search . '%');
+            });
+        }
+
+        // Filtro por estado (activo/inactivo)
+        if ($this->filtro_estado !== '') {
+            $query->where('estado', $this->filtro_estado);
+        }
+
+        $estados = $query->orderBy('id', 'desc')->paginate(10);
+
         return view('livewire.reclutamiento.catalogos.crud-estado-postulacion', [
             'estados' => $estados,
+            'nombres_validos' => $this->nombres_validos,
         ]);
     }
 }

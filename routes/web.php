@@ -11,7 +11,7 @@ use App\Livewire\Seguimiento\Interesado\FormularioInteresado;
 use App\Livewire\Seguimiento\Otros\Periodos;
 use App\Livewire\Seguimiento\Otros\Eventos;
 
-// MÓDULO DE RECLUTAMIENTO (Nuevos Livewire Components)
+// MÓDULO DE RECLUTAMIENTO (Livewire Components)
 use App\Livewire\Reclutamiento\Infraestructura\CrudUsuario;
 use App\Livewire\Reclutamiento\Catalogos\CrudEstadoPostulacion;
 use App\Livewire\Reclutamiento\Catalogos\CrudTipoDocumento;
@@ -19,6 +19,10 @@ use App\Livewire\Reclutamiento\Catalogos\CrudFuenteReclutamiento;
 use App\Livewire\Reclutamiento\Procesos\CrudVacante;
 use App\Livewire\Reclutamiento\Procesos\CrudPostulante;
 use App\Livewire\Reclutamiento\Procesos\CrudPostulacion;
+use App\Livewire\Reclutamiento\Detalle\FormDocumento;
+use App\Livewire\Reclutamiento\Detalle\FormEntrevista;
+use App\Livewire\Reclutamiento\Detalle\FormEvaluacion;
+use App\Livewire\Reclutamiento\Detalle\FormObservacion;
 
 // Los componentes de Detalle (FormEntrevista, etc.) se eliminan de los imports,
 // ya que no tienen rutas propias y serán utilizados dentro de CrudPostulacion.
@@ -86,41 +90,77 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/users/permisos',FormularioPermisos::class)->name('users.permisos');
     Route::get('/users/roles',FormularioRoles::class)->name('users.roles');
 
-    // --- MÓDULO DE RECLUTAMIENTO ---
+// --- MÓDULO DE RECLUTAMIENTO ---
 
-    // GESTIÓN DE USUARIOS DEL SISTEMA
-    Route::get('/reclutamiento/usuarios', CrudUsuario::class)->name('reclutamiento.usuarios');
+// GESTIÓN DE USUARIOS DEL SISTEMA
+Route::get('/reclutamiento/usuarios', CrudUsuario::class)
+    ->name('reclutamiento.usuarios')
+    ->can('reclutamiento.usuarios');
 
-    // CATÁLOGOS BASE
-    Route::prefix('reclutamiento/catalogos')->name('reclutamiento.catalogos.')->group(function () {
-        
-        // Estados de Postulación
-        Route::get('/estados', CrudEstadoPostulacion::class)->name('estados');
-        
-        // Tipos de Documento
-        Route::get('/tipos-documento', CrudTipoDocumento::class)->name('tipos-documento');
-        
-        // Fuentes de Reclutamiento
-        Route::get('/fuentes', CrudFuenteReclutamiento::class)->name('fuentes');
-    });
+// ------------------------
+// CATÁLOGOS BASE
+// ------------------------
+Route::prefix('reclutamiento/catalogos')->name('reclutamiento.catalogos.')->group(function () {
 
-    // ENTIDADES PRINCIPALES Y FLUJO DEL PROCESO
-    Route::prefix('reclutamiento')->name('reclutamiento.')->group(function () {
-        
-        // Gestión de Vacantes (CRUD)
-        Route::get('/vacantes', CrudVacante::class)->name('vacantes.index');
-        
-        // Gestión de Postulantes (CRUD)
-        Route::get('/postulantes', CrudPostulante::class)->name('postulantes.index');
+    Route::get('/estados', CrudEstadoPostulacion::class)
+        ->name('estados')
+        ->middleware(['auth']);
 
-        // Gestión del Flujo de Postulaciones (Tabla principal)
-        Route::get('/postulaciones', CrudPostulacion::class)->name('postulaciones.index');
+    Route::get('/tipos-documento', CrudTipoDocumento::class)
+        ->name('tipos-documento')
+        ->can('reclutamiento.catalogos.tipos-documento');
         
-        // Vista de DETALLE del proceso (Historial, Entrevistas, Evaluaciones, Documentos)
-        // El componente CrudPostulacion gestionará la vista de detalle cuando se le pase el parámetro.
-        Route::get('/postulaciones/{postulacion}', CrudPostulacion::class)->name('postulaciones.show');
 
-    });
+    Route::get('/fuentes', CrudFuenteReclutamiento::class)
+        ->name('fuentes')
+        ->can('reclutamiento.catalogos.fuentes');
+});
+
+// ------------------------
+// PROCESOS PRINCIPALES
+// ------------------------
+Route::prefix('reclutamiento')->name('reclutamiento.')->group(function () {
+    
+    Route::get('/vacantes', CrudVacante::class)
+        ->name('vacantes.index')
+        ->can('reclutamiento.vacantes.index');
+    
+    Route::get('/postulantes', CrudPostulante::class)
+        ->name('postulantes.index')
+        ->can('reclutamiento.postulantes.index');
+
+    Route::get('/postulaciones', CrudPostulacion::class)
+        ->name('postulaciones.index')
+        ->can('reclutamiento.postulaciones.index');
+
+    Route::get('/postulaciones/{postulacion}', CrudPostulacion::class)
+        ->name('postulaciones.show')
+        ->can('reclutamiento.postulaciones.show');
+});
+
+// ------------------------
+// DETALLES DE POSTULACIÓN (Submódulos)
+// ------------------------
+Route::prefix('reclutamiento/postulaciones')->name('reclutamiento.postulaciones.')->group(function () {
+
+    Route::get('/documentos', FormDocumento::class)
+        ->name('documentos')
+        ->can('reclutamiento.postulaciones.documentos');
+
+    Route::get('/entrevistas', FormEntrevista::class)
+        ->name('entrevistas')
+        ->can('reclutamiento.postulaciones.entrevistas');
+
+    Route::get('/evaluaciones', FormEvaluacion::class)
+        ->name('evaluaciones')
+        ->can('reclutamiento.postulaciones.evaluaciones');
+
+    Route::get('/observaciones', FormObservacion::class)
+        ->name('observaciones')
+        ->can('reclutamiento.postulaciones.observaciones');
+});
+
+
 
 });
 
