@@ -28,6 +28,7 @@ class CrudEstadoPostulacion extends Component
     protected $messages = [
         'nombre.required' => 'El nombre del estado es obligatorio.',
         'nombre.in' => 'El nombre debe ser uno de los valores permitidos: Postulado, Evaluado, Rechazado, Aprobado o Contratado.',
+        'nombre.unique' => 'El nombre del estado ya existe, elija otro.',
         'estado.required' => 'El estado (Activo/Inactivo) es obligatorio.',
     ];
 
@@ -35,7 +36,7 @@ class CrudEstadoPostulacion extends Component
     protected function rules()
     {
         return [
-            'nombre' => 'required|string|in:Postulado,Evaluado,Rechazado,Aprobado,Contratado',
+            'nombre' => 'required|string|in:Postulado,Evaluado,Rechazado,Aprobado,Contratado|unique:estado_postulacions,nombre,' . $this->estado_id,
             'descripcion' => 'nullable|string|max:500',
             'estado' => 'required|in:0,1',
         ];
