@@ -16,6 +16,7 @@ use App\Livewire\Reclutamiento\Infraestructura\CrudUsuario;
 use App\Livewire\Reclutamiento\Catalogos\CrudEstadoPostulacion;
 use App\Livewire\Reclutamiento\Catalogos\CrudTipoDocumento;
 use App\Livewire\Reclutamiento\Catalogos\CrudFuenteReclutamiento;
+use App\Livewire\Reclutamiento\Catalogos\CrudTipoDocumentoPostulante;
 use App\Livewire\Reclutamiento\Procesos\CrudVacante;
 use App\Livewire\Reclutamiento\Procesos\CrudPostulante;
 use App\Livewire\Reclutamiento\Procesos\CrudPostulacion;
@@ -108,7 +109,7 @@ Route::prefix('reclutamiento/catalogos')->name('reclutamiento.catalogos.')->grou
 
     Route::get('/tipos-documento', CrudTipoDocumento::class)
         ->name('tipos-documento')
-        ->can('reclutamiento.catalogos.tipos-documento');
+        ->middleware(['auth']);
         
 
     Route::get('/fuentes', CrudFuenteReclutamiento::class)
