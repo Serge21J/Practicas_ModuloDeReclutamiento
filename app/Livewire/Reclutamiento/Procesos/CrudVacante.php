@@ -2,110 +2,127 @@
 
 namespace App\Livewire\Reclutamiento\Procesos;
 
+use App\Models\Vacante;
 use Livewire\Component;
-use Livewire\WithPagination; 
-use App\Models\Vacante; 
-use Carbon\Carbon; // Para trabajar con fechas
+use Livewire\WithPagination;
 
 class CrudVacante extends Component
 {
     use WithPagination;
-    
-    public $search = '';
-    protected $paginationTheme = 'bootstrap';
 
-    // --- Variables para el Formulario y Modal ---
-    public $showVacanteModal = false; // Controla si el modal está abierto
-    public $vacanteId;
+    public $vacante_id;
     public $cargo, $descripcion, $requisitos, $fecha_publicacion, $fecha_cierre, $estado;
-    
-    // Reglas de validación
+    public $search = '';
+    public $filtro_estado = '';
+    public $isModalOpen = false;
+
     protected $rules = [
-        'cargo' => 'required|string|max:255',
-        'descripcion' => 'required|string',
-        'requisitos' => 'required|string',
+        'cargo' => 'required|string|max:255|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
+        'descripcion' => 'required|string|max:500',
+        'requisitos' => 'required|string|max:500',
         'fecha_publicacion' => 'required|date',
         'fecha_cierre' => 'nullable|date|after_or_equal:fecha_publicacion',
-        'estado' => 'required|boolean',
+        'estado' => 'required|in:1,2,3',
     ];
-    // ---------------------------------------------
+
+    protected $messages = [
+        'cargo.required' => 'El cargo es obligatorio.',
+        'cargo.regex' => 'El cargo solo puede contener letras y espacios.',
+        'descripcion.required' => 'La descripción es obligatoria.',
+        'requisitos.required' => 'Los requisitos son obligatorios.',
+        'fecha_publicacion.required' => 'La fecha de publicación es obligatoria.',
+        'fecha_cierre.after_or_equal' => 'La fecha de cierre debe ser igual o posterior a la fecha de publicación.',
+        'estado.required' => 'Debe seleccionar un estado.',
+    ];
+
+    public function render()
+    {
+        $query = Vacante::query();
+
+        if ($this->search) {
+            $query->where(function ($q) {
+                $q->where('cargo', 'like', '%' . $this->search . '%')
+                    ->orWhere('descripcion', 'like', '%' . $this->search . '%')
+                    ->orWhere('requisitos', 'like', '%' . $this->search . '%');
+            });
+        }
+
+        if ($this->filtro_estado !== '') {
+            $query->where('estado', $this->filtro_estado);
+        }
+
+        $vacantes = $query->latest()->paginate(6);
+
+        return view('livewire.reclutamiento.procesos.crud-vacante', [
+            'vacantes' => $vacantes,
+        ]);
+    }
 
     public function updatingSearch()
     {
         $this->resetPage();
     }
 
-    // Método llamado al presionar 'Nueva Vacante'
-    public function createVacante()
+    public function updatingFiltroEstado()
     {
-        $this->reset(['vacanteId', 'cargo', 'descripcion', 'requisitos', 'fecha_cierre']);
-        // Establecer valores por defecto
-        $this->fecha_publicacion = Carbon::now()->format('Y-m-d');
-        $this->estado = true; // Activo por defecto
-        $this->showVacanteModal = true;
+        $this->resetPage();
     }
 
-    // Método llamado al presionar 'Editar' en la tabla
-    public function edit(Vacante $vacante)
+    public function create()
     {
-        $this->vacanteId = $vacante->id;
+        $this->resetForm();
+        $this->isModalOpen = true;
+    }
+
+    public function edit($id)
+    {
+        $vacante = Vacante::findOrFail($id);
+        $this->vacante_id = $vacante->id;
         $this->cargo = $vacante->cargo;
         $this->descripcion = $vacante->descripcion;
         $this->requisitos = $vacante->requisitos;
-        $this->fecha_publicacion = $vacante->fecha_publicacion ? $vacante->fecha_publicacion->format('Y-m-d') : null;
-        $this->fecha_cierre = $vacante->fecha_cierre ? $vacante->fecha_cierre->format('Y-m-d') : null;
+        $this->fecha_publicacion = $vacante->fecha_publicacion;
+        $this->fecha_cierre = $vacante->fecha_cierre;
         $this->estado = $vacante->estado;
 
-        $this->showVacanteModal = true;
+        $this->isModalOpen = true;
     }
-    
-    // Método para Guardar (Crear o Actualizar)
-    public function saveVacante()
+
+    public function store()
     {
         $this->validate();
-        
-        $data = $this->only(['cargo', 'descripcion', 'requisitos', 'fecha_publicacion', 'fecha_cierre', 'estado']);
 
-        if ($this->vacanteId) {
-            // Modo Edición
-            $vacante = Vacante::find($this->vacanteId);
-            $vacante->update($data);
-            session()->flash('message', '¡Vacante actualizada con éxito!');
-        } else {
-            // Modo Creación
-            Vacante::create($data);
-            session()->flash('message', '¡Vacante creada con éxito!');
+        Vacante::updateOrCreate(
+            ['id' => $this->vacante_id],
+            [
+                'cargo' => $this->cargo,
+                'descripcion' => $this->descripcion,
+                'requisitos' => $this->requisitos,
+                'fecha_publicacion' => $this->fecha_publicacion,
+                'fecha_cierre' => $this->fecha_cierre,
+                'estado' => $this->estado,
+            ]
+        );
+
+        session()->flash('message', $this->vacante_id ? 'Vacante actualizada exitosamente.' : 'Vacante creada correctamente.');
+
+        $this->resetForm();
+        $this->isModalOpen = false;
+    }
+
+    public function delete($id)
+    {
+        $vacante = Vacante::find($id);
+
+        if ($vacante) {
+            $vacante->delete(); // SoftDelete
+            session()->flash('message', 'Vacante eliminada correctamente.');
         }
-
-        $this->showVacanteModal = false;
-        $this->reset(['vacanteId', 'cargo', 'descripcion', 'requisitos', 'fecha_publicacion', 'fecha_cierre']);
     }
 
-    // Método para Eliminar (Soft Delete) - Opcional, pero recomendado
-    public function deleteVacante(Vacante $vacante)
+    public function resetForm()
     {
-        // Si usas SoftDeletes en el modelo:
-        // $vacante->delete(); 
-        
-        // Si no usas SoftDeletes:
-        $vacante->forceDelete();
-        session()->flash('message', '¡Vacante eliminada con éxito!');
-    }
-
-    public function render()
-    {
-        $vacantes = Vacante::query()
-            ->when($this->search, function ($query) {
-                $query->where('cargo', 'like', '%' . $this->search . '%')
-                      ->orWhere('descripcion', 'like', '%' . $this->search . '%');
-            })
-            // Con el withCount, contamos las postulaciones en la consulta
-            ->withCount('postulaciones')
-            ->latest() 
-            ->paginate(10); 
-
-        return view('livewire.reclutamiento.crudvacantes', [
-            'vacantes' => $vacantes,
-        ]);
+        $this->reset(['vacante_id', 'cargo', 'descripcion', 'requisitos', 'fecha_publicacion', 'fecha_cierre', 'estado']);
+        $this->isModalOpen = false;
     }
 }

@@ -124,7 +124,7 @@ Route::prefix('reclutamiento')->name('reclutamiento.')->group(function () {
     
     Route::get('/vacantes', CrudVacante::class)
         ->name('vacantes.index')
-        ->can('reclutamiento.vacantes.index');
+        ->middleware(['auth']);
     
     Route::get('/postulantes', CrudPostulante::class)
         ->name('postulantes.index')

@@ -1,114 +1,200 @@
-<div class="p-6">
-    {{-- Título y Mensajes de Sesión --}}
-    <h1 class="text-2xl font-semibold mb-4">Gestión de Vacantes</h1>
+<div class="text-gray-900">
+    {{-- 🧭 Breadcrumb --}}
+    <nav class="flex mb-6" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-2">
+            <li>
+                <a href="{{ route('dashboard') }}" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600">
+                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4h2v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
+                    </svg>
+                    Inicio
+                </a>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <svg class="w-3 h-3 text-gray-400 mx-1" fill="none" viewBox="0 0 6 10">
+                        <path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m1 9 4-4-4-4"/>
+                    </svg>
+                    <span class="text-sm font-medium text-gray-700">Reclutamiento</span>
+                </div>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <svg class="w-3 h-3 text-gray-400 mx-1" fill="none" viewBox="0 0 6 10">
+                        <path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m1 9 4-4-4-4"/>
+                    </svg>
+                    <span class="text-sm font-semibold text-indigo-700">Vacantes</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
 
-    @if (session()->has('success'))
-        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4" role="alert">
-            <p>{{ session('success') }}</p>
+    {{-- 🏷 Encabezado --}}
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-extrabold text-gray-900">GESTIÓN DE VACANTES</h1>
+        <button wire:click="create" class="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+            </svg>
+            Nueva Vacante
+        </button>
+    </div>
+
+    {{-- 🔍 Filtros y búsqueda --}}
+    <div class="bg-white p-5 mb-6 rounded-xl shadow border border-gray-200 flex flex-col md:flex-row gap-4 md:items-end md:justify-between">
+        <div class="flex-1">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Buscar por cargo o descripción</label>
+            <input type="text" wire:model.live="search" placeholder="Buscar vacante..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+        </div>
+
+        <div class="w-full md:w-48">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Filtrar por estado</label>
+            <select wire:model.live="filtro_estado" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                <option value="">Todos</option>
+                <option value="1">Activa</option>
+                <option value="2">Cerrada</option>
+                <option value="3">Cancelada</option>
+            </select>
+        </div>
+    </div>
+
+    {{-- ✅ Mensaje de éxito --}}
+    @if (session()->has('message'))
+        <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg shadow-sm flex items-center gap-2">
+            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+            <div>
+                <p class="font-semibold">¡Éxito!</p>
+                <p>{{ session('message') }}</p>
+            </div>
         </div>
     @endif
 
-    {{-- ----------------------------------------------------- --}}
-    {{-- A. Formulario de Creación/Edición (RF01) --}}
-    {{-- ----------------------------------------------------- --}}
-    <div class="bg-white shadow-md rounded-lg p-6 mb-8">
-        <h2 class="text-xl font-bold mb-4">{{ $isEditing ? 'Editar Vacante' : 'Crear Nueva Vacante' }}</h2>
-
-        {{-- Usamos wire:submit para manejar el envío con Livewire --}}
-        <form wire:submit.prevent="save">
-            
-            {{-- Fila 1: Cargo --}}
-            <div class="mb-4">
-                <label for="cargo" class="block text-gray-700 font-bold mb-2">Cargo</label>
-                {{-- wire:model.live para vincular al componente Livewire --}}
-                <input wire:model.live="cargo" type="text" id="cargo" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                @error('cargo') <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p> @enderror
+    {{-- 📋 Tabla --}}
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Cargo</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Descripción</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Requisitos</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Publicación</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Cierre</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Estado</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($vacantes as $vacante)
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-4 py-3 text-sm font-medium">{{ $vacante->cargo }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-600">{{ $vacante->descripcion ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-600">{{ $vacante->requisitos ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-center">{{ $vacante->fecha_publicacion }}</td>
+                            <td class="px-4 py-3 text-sm text-center">{{ $vacante->fecha_cierre ?? '—' }}</td>
+                            <td class="px-4 py-3 text-center">
+                                @switch($vacante->estado)
+                                    @case(1)
+                                        <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">Activa</span>
+                                        @break
+                                    @case(2)
+                                        <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-semibold">Cerrada</span>
+                                        @break
+                                    @case(3)
+                                        <span class="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs font-semibold">Cancelada</span>
+                                        @break
+                                @endswitch
+                            </td>
+                            <td class="px-4 py-3 text-center flex justify-center gap-3">
+                                <button wire:click="edit({{ $vacante->id }})" class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                    </svg>
+                                </button>
+                                <button wire:click="delete({{ $vacante->id }})" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-gray-500 italic">No se encontraron vacantes.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+            <div class="mt-4">
+                {{ $vacantes->links() }}
             </div>
-            
-            {{-- Fila 2: Fechas (RF02) --}}
-            <div class="grid grid-cols-2 gap-4 mb-4">
-                <div>
-                    <label for="fecha_publicacion" class="block text-gray-700 font-bold mb-2">Fecha de Publicación</label>
-                    <input wire:model.live="fecha_publicacion" type="date" id="fecha_publicacion" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                    @error('fecha_publicacion') <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="fecha_cierre" class="block text-gray-700 font-bold mb-2">Fecha de Cierre (RF02)</label>
-                    <input wire:model.live="fecha_cierre" type="date" id="fecha_cierre" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                    @error('fecha_cierre') <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p> @enderror
-                </div>
-            </div>
-
-            {{-- Fila 3: Descripción --}}
-            <div class="mb-4">
-                <label for="descripcion" class="block text-gray-700 font-bold mb-2">Descripción</label>
-                <textarea wire:model.live="descripcion" id="descripcion" rows="3" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"></textarea>
-                @error('descripcion') <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p> @enderror
-            </div>
-
-            {{-- Fila 4: Requisitos --}}
-            <div class="mb-6">
-                <label for="requisitos" class="block text-gray-700 font-bold mb-2">Requisitos</label>
-                <textarea wire:model.live="requisitos" id="requisitos" rows="3" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"></textarea>
-                @error('requisitos') <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p> @enderror
-            </div>
-
-            <div class="flex items-center justify-between">
-                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
-                    {{ $isEditing ? 'Guardar Cambios' : 'Registrar Vacante' }}
-                </button>
-                @if ($isEditing)
-                    <button wire:click="resetForm" type="button" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
-                        Cancelar
-                    </button>
-                @endif
-            </div>
-        </form>
+        </div>
     </div>
 
-    {{-- ----------------------------------------------------- --}}
-    {{-- B. Tabla de Vacantes (Listado y Cambio de Estado) --}}
-    {{-- ----------------------------------------------------- --}}
-    <div class="bg-white shadow-md rounded-lg p-6">
-        <h2 class="text-xl font-bold mb-4">Vacantes Publicadas</h2>
-        
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cargo</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Publicación / Cierre</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado (RF03)</th>
-                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @forelse ($vacantes as $vacante)
-                    <tr>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $vacante->cargo }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {{ \Carbon\Carbon::parse($vacante->fecha_publicacion)->format('d/M/Y') }} / 
-                            {{ \Carbon\Carbon::parse($vacante->fecha_cierre)->format('d/M/Y') }}
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm">
-                            {{-- Lógica simple de estado (puedes mejorarla con el catálogo de estados) --}}
-                            @if ($vacante->estado == 1)
-                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activa</span>
-                            @else
-                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Cerrada</span>
-                            @endif
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
-                            <button wire:click="edit({{ $vacante->id }})" class="text-indigo-600 hover:text-indigo-900 mr-2">Editar</button>
-                            {{-- Botón para cerrar la vacante (RF03) --}}
-                            <button wire:click="updateEstado({{ $vacante->id }}, 0)" class="text-red-600 hover:text-red-900">Cerrar</button>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="4" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">No hay vacantes registradas.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+    {{-- 🪟 Modal --}}
+    @if($isModalOpen)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 bg-opacity-50">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 relative">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">
+                    {{ $vacante_id ? 'Editar Vacante' : 'Nueva Vacante' }}
+                </h2>
+
+                <form wire:submit.prevent="store" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Cargo</label>
+                        <input type="text" wire:model="cargo" class="mt-1 w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        @error('cargo') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Descripción</label>
+                        <textarea wire:model="descripcion" rows="2" class="mt-1 w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                        @error('descripcion') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Requisitos</label>
+                        <textarea wire:model="requisitos" rows="2" class="mt-1 w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                        @error('requisitos') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Fecha Publicación</label>
+                            <input type="date" wire:model="fecha_publicacion" class="mt-1 w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            @error('fecha_publicacion') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Fecha Cierre</label>
+                            <input type="date" wire:model="fecha_cierre" class="mt-1 w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            @error('fecha_cierre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Estado</label>
+                        <select wire:model="estado" class="mt-1 w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="1">Activa</option>
+                            <option value="2">Cerrada</option>
+                            <option value="3">Cancelada</option>
+                        </select>
+                        @error('estado') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4 border-t">
+                        <button type="button" wire:click="resetForm" class="px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-100">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 </div>
