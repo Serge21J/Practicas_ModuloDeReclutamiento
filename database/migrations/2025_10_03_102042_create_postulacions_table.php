@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('postulante_id')->constrained('postulantes');
             $table->foreignId('vacante_id')->constrained('vacantes');
             $table->foreignId('estado_postulacion_id')->constrained('estado_postulacions');
-            $table->foreignId('fuente_id')->constrained('fuentes_reclutamientos');
+            $table->foreignId('fuente_id')->constrained('fuentes_reclutamiento');
             $table->foreignId('usuario_id')->constrained('usuarios'); // FK a la tabla 'users' (RF19)
 
             $table->date('fecha_postulacion'); // RF08

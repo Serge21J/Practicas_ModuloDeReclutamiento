@@ -9,6 +9,8 @@ class FuenteReclutamiento extends Model
 {
     use HasFactory;
 
+    protected $table = 'fuentes_reclutamiento';
+    
     protected $fillable = [
         'nombre',
         'descripcion',

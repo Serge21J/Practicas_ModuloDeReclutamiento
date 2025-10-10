@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('fuentes_reclutamientos', function (Blueprint $table) {
+        Schema::create('fuentes_reclutamiento', function (Blueprint $table) {
             $table->id();
             $table->string('nombre')->unique();
             $table->string('descripcion')->nullable();
@@ -22,6 +22,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('fuente_reclutamientos');
+        Schema::dropIfExists('fuentes_reclutamiento');
     }
 };

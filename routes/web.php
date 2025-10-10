@@ -113,7 +113,7 @@ Route::prefix('reclutamiento/catalogos')->name('reclutamiento.catalogos.')->grou
 
     Route::get('/fuentes', CrudFuenteReclutamiento::class)
         ->name('fuentes')
-        ->can('reclutamiento.catalogos.fuentes');
+        ->middleware(['auth']);
 });
 
 // ------------------------
