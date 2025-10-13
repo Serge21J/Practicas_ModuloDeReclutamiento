@@ -1,3 +1,229 @@
-<div>
-    {{-- Be like water. --}}
+<div class="text-gray-900">
+
+    {{-- Breadcrumb --}}
+    <nav class="flex mb-6" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
+            <li class="inline-flex items-center">
+                <a href="{{ route('dashboard') }}"
+                    class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600">
+                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                            d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 1 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
+                    </svg>
+                    Inicio
+                </a>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <svg class="w-3 h-3 text-gray-400 mx-1" fill="none" viewBox="0 0 6 10">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="m1 9 4-4-4-4" />
+                    </svg>
+                    <span class="text-sm font-medium text-gray-700">Reclutamiento</span>
+                </div>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <svg class="w-3 h-3 text-gray-400 mx-1" fill="none" viewBox="0 0 6 10">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="m1 9 4-4-4-4" />
+                    </svg>
+                    <span class="text-sm font-semibold text-indigo-700">Usuarios</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+
+    {{-- Encabezado principal --}}
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="mt-2 text-2xl font-extrabold leading-none tracking-tight text-gray-900 md:text-4xl">
+            GESTIÓN DE USUARIOS DEL SISTEMA
+        </h1>
+
+        <button wire:click="openModal"
+            class="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            Nuevo Usuario
+        </button>
+    </div>
+
+    {{-- Barra de búsqueda --}}
+    <div
+        class="flex flex-col md:flex-row md:items-end md:justify-between bg-white p-5 mb-6 rounded-xl shadow border border-gray-200 gap-4">
+        <div class="flex-1">
+            <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Buscar usuario</label>
+            <input type="text" id="search" wire:model.live="search" placeholder="Buscar por nombre, correo o área..."
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm" />
+        </div>
+    </div>
+
+    {{-- Notificación --}}
+    @if (session()->has('message'))
+        <div
+            class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg shadow-sm flex items-center gap-2">
+            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M5 13l4 4L19 7" />
+            </svg>
+            <div>
+                <p class="font-semibold">¡Éxito!</p>
+                <p>{{ session('message') }}</p>
+            </div>
+        </div>
+    @endif
+
+    {{-- Tabla principal --}}
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Nombre</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Apellido</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Correo</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Teléfono</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Área</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Cargo</th>
+                        <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Estado</th>
+                        <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($usuarios as $usuario)
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-3 text-sm text-gray-800">{{ $usuario->id }}</td>
+                            <td class="px-6 py-3 text-sm text-gray-700">{{ $usuario->nombre }}</td>
+                            <td class="px-6 py-3 text-sm text-gray-700">{{ $usuario->apellido }}</td>
+                            <td class="px-6 py-3 text-sm text-gray-700">{{ $usuario->email }}</td>
+                            <td class="px-6 py-3 text-sm text-gray-700">{{ $usuario->telefono ?? '-' }}</td>
+                            <td class="px-6 py-3 text-sm text-gray-700">{{ $usuario->area_id ?? '-' }}</td>
+                            <td class="px-6 py-3 text-sm text-gray-700">{{ $usuario->cargo }}</td>
+                            <td class="px-6 py-3 text-center">
+                                <span
+                                    class="px-3 py-1 text-xs font-semibold rounded-full {{ $usuario->estado ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
+                                    {{ $usuario->estado ? 'Activo' : 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-3 text-center flex justify-center gap-3">
+                                <button wire:click="edit({{ $usuario->id }})"
+                                    class="p-2 rounded-lg text-indigo-600 hover:bg-indigo-50 transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                    </svg>
+                                </button>
+                                <button wire:click="delete({{ $usuario->id }})"
+                                    class="p-2 rounded-lg text-red-600 hover:bg-red-50 transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="9" class="px-6 py-4 text-center text-sm text-gray-500 italic">
+                                No se encontraron usuarios.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+
+            {{-- Paginación --}}
+            <div class="mt-4">
+                {{ $usuarios->links() }}
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal --}}
+    @if($isModalOpen)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 bg-opacity-50">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-6 relative">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">
+                    {{ $usuario_id ? 'Editar Usuario' : 'Nuevo Usuario' }}
+                </h2>
+
+                <form wire:submit.prevent="save" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Nombre</label>
+                        <input type="text" wire:model="nombre"
+                            class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        @error('nombre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Apellido</label>
+                        <input type="text" wire:model="apellido"
+                            class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        @error('apellido') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Correo</label>
+                        <input type="email" wire:model="email"
+                            class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        @error('email') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Teléfono</label>
+                        <input type="text" wire:model="telefono" maxlength="9"
+                            class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        @error('telefono') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Área</label>
+                        <input type="text" wire:model="area_id"
+                            class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        @error('area_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Cargo</label>
+                        <input type="text" wire:model="cargo" autocomplete="off"
+                            class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        @error('cargo') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Estado</label>
+                        <select wire:model="estado"
+                            class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="1">Activo</option>
+                            <option value="0">Inactivo</option>
+                        </select>
+                        @error('estado') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Contraseña</label>
+                        <input type="password" wire:model="password" autocomplete="new-password"
+                            class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        @error('password') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="flex justify-end md:col-span-2 gap-3 pt-4 border-t mt-2">
+                        <button type="button" wire:click="closeModal"
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                            class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow">
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
 </div>

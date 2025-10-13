@@ -96,7 +96,7 @@ Route::middleware(['auth'])->group(function () {
 // GESTIÓN DE USUARIOS DEL SISTEMA
 Route::get('/reclutamiento/usuarios', CrudUsuario::class)
     ->name('reclutamiento.usuarios')
-    ->can('reclutamiento.usuarios');
+    ->middleware(['auth']);
 
 // ------------------------
 // CATÁLOGOS BASE
@@ -132,7 +132,7 @@ Route::prefix('reclutamiento')->name('reclutamiento.')->group(function () {
 
     Route::get('/postulaciones', CrudPostulacion::class)
         ->name('postulaciones.index')
-        ->can('reclutamiento.postulaciones.index');
+        ->middleware(['auth']);
 
     Route::get('/postulaciones/{postulacion}', CrudPostulacion::class)
         ->name('postulaciones.show')
