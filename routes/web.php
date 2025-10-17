@@ -11,7 +11,7 @@ use App\Livewire\Seguimiento\Interesado\FormularioInteresado;
 use App\Livewire\Seguimiento\Otros\Periodos;
 use App\Livewire\Seguimiento\Otros\Eventos;
 
-// MÓDULO DE RECLUTAMIENTO (Livewire Components)
+// MÓDULO DE RECLUTAMIENTO
 use App\Livewire\Reclutamiento\Infraestructura\CrudUsuario;
 use App\Livewire\Reclutamiento\Catalogos\CrudEstadoPostulacion;
 use App\Livewire\Reclutamiento\Catalogos\CrudTipoDocumento;
@@ -25,8 +25,9 @@ use App\Livewire\Reclutamiento\Detalle\FormEntrevista;
 use App\Livewire\Reclutamiento\Detalle\FormEvaluacion;
 use App\Livewire\Reclutamiento\Detalle\FormObservacion;
 
-// Los componentes de Detalle (FormEntrevista, etc.) se eliminan de los imports,
-// ya que no tienen rutas propias y serán utilizados dentro de CrudPostulacion.
+use App\Models\DocumentoPostulante;
+use Illuminate\Support\Facades\Storage;
+
 
 use App\Livewire\Usuarios\FormularioPermisos;
 use App\Livewire\Usuarios\FormularioRoles;
@@ -110,7 +111,6 @@ Route::prefix('reclutamiento/catalogos')->name('reclutamiento.catalogos.')->grou
     Route::get('/tipos-documento', CrudTipoDocumento::class)
         ->name('tipos-documento')
         ->middleware(['auth']);
-        
 
     Route::get('/fuentes', CrudFuenteReclutamiento::class)
         ->name('fuentes')
@@ -121,11 +121,11 @@ Route::prefix('reclutamiento/catalogos')->name('reclutamiento.catalogos.')->grou
 // PROCESOS PRINCIPALES
 // ------------------------
 Route::prefix('reclutamiento')->name('reclutamiento.')->group(function () {
-    
+
     Route::get('/vacantes', CrudVacante::class)
         ->name('vacantes.index')
         ->middleware(['auth']);
-    
+
     Route::get('/postulantes', CrudPostulante::class)
         ->name('postulantes.index')
         ->middleware(['auth']);
@@ -144,9 +144,9 @@ Route::prefix('reclutamiento')->name('reclutamiento.')->group(function () {
 // ------------------------
 Route::prefix('reclutamiento/postulaciones')->name('reclutamiento.postulaciones.')->group(function () {
 
-    Route::get('/documentos', FormDocumento::class)
+    Route::get('/{postulacion}/documentos', FormDocumento::class)
         ->name('documentos')
-        ->can('reclutamiento.postulaciones.documentos');
+        ->middleware(['auth']);
 
     Route::get('/entrevistas', FormEntrevista::class)
         ->name('entrevistas')
@@ -159,10 +159,19 @@ Route::prefix('reclutamiento/postulaciones')->name('reclutamiento.postulaciones.
     Route::get('/observaciones', FormObservacion::class)
         ->name('observaciones')
         ->can('reclutamiento.postulaciones.observaciones');
-});
+}); 
+// ------------------------
+// DESCARGA SEGURA DE DOCUMENTOS
+// ------------------------
+Route::get('/reclutamiento/documentos/{id}/descargar', function ($id) {
+    $documento = DocumentoPostulante::findOrFail($id);
 
+    if (Storage::disk('public')->exists($documento->archivo)) {
+        return response()->download(storage_path('app/public/' . $documento->archivo));
+    }
 
-
-});
+    abort(404, 'Archivo no encontrado.');
+})->name('reclutamiento.documentos.descargar')->middleware(['auth']);
+}); 
 
 require __DIR__.'/auth.php';

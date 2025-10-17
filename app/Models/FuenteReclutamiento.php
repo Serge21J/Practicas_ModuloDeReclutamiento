@@ -17,6 +17,7 @@ class FuenteReclutamiento extends Model
         'estado',
     ];
 
+    //Relaciones    
     public function postulaciones()
     {
         return $this->hasMany(Postulacion::class, 'fuente_id');

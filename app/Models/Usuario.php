@@ -30,10 +30,11 @@ class Usuario extends Authenticatable
     ];
 
     protected $casts = [
-        //'email_verified_at' => 'datetime',
+        
         'password' => 'hashed',
     ];
 
+    //Relaciones
     public function postulacionesRegistradas()
     {
         return $this->hasMany(Postulacion::class, 'usuario_id');

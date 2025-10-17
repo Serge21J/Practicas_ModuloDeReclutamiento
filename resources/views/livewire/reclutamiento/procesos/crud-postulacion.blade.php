@@ -5,7 +5,7 @@
         <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
             <li class="inline-flex items-center">
                 <a href="{{ route('dashboard') }}"
-                    class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600">
+                    class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-800">
                     <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                         <path
                             d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 1 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
@@ -28,7 +28,7 @@
                         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="m1 9 4-4-4-4" />
                     </svg>
-                    <span class="text-sm font-semibold text-indigo-700">Postulaciones</span>
+                    <span class="text-sm font-semibold text-blue-800">Postulaciones</span>
                 </div>
             </li>
         </ol>
@@ -41,17 +41,18 @@
         </h1>
 
         <button wire:click="openModal"
-            class="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition-all">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            class="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
             </svg>
             Nueva Postulación
         </button>
     </div>
 
     {{-- Barra de búsqueda --}}
-    {{-- 🔍 Filtros de búsqueda avanzados --}}
+    {{-- Filtros de búsqueda avanzados --}}
     <div class="bg-white p-6 mb-6 rounded-xl shadow border border-gray-200">
         <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
             
@@ -133,11 +134,11 @@
         {{-- Botones --}}
     <div class="flex justify-end mt-4 space-x-3">
         <button wire:click="buscar"
-            class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium transition">
-            🔍 Buscar
+            class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium transition">
+            Buscar
         </button>
         <button wire:click="limpiarFiltros"
-            class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm font-medium transition">
+            class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg hover:bg-gray-200 text-sm font-medium transition">
             Limpiar filtros
         </button>
     </div>
@@ -192,6 +193,18 @@
                                             d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                     </svg>
                                 </button>
+
+                                {{-- 📄 Documentos --}}
+                                <button wire:click="abrirDocumentos({{ $p->id }})"
+                                    class="p-2 rounded-lg text-blue-600 hover:bg-blue-50 transition"
+                                    title="Ver Documentos">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M3 4.5v15a2.25 2.25 0 002.25 2.25h13.5A2.25 2.25 0 0021 19.5v-9.75M3 4.5L12 3l9 1.5M3 4.5l9 3 9-3M12 7.5v14.25" />
+                                    </svg>
+                                </button>
+
                                 <button wire:click="eliminar({{ $p->id }})"
                                     class="p-2 rounded-lg text-red-600 hover:bg-red-50 transition">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -213,7 +226,7 @@
             </table>
 
             {{-- Paginación --}}
-            <div class="mt-4">
+            <div class="p-4">
                 {{ $postulaciones->links() }}
             </div>
         </div>

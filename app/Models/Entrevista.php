@@ -17,6 +17,7 @@ class Entrevista extends Model
         'comentarios',
     ];
 
+    //Relaciones
     public function postulacion()
     {
         return $this->belongsTo(Postulacion::class);
@@ -24,7 +25,7 @@ class Entrevista extends Model
 
     public function evaluador()
     {
-        // El usuario que realizó la entrevista (RF20)
+        // El usuario que realizó la entrevista
         return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 }

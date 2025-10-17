@@ -12,12 +12,12 @@ return new class extends Migration
             $table->id();
             // Foreign Keys
             $table->foreignId('postulacion_id')->constrained('postulacions')->onDelete('cascade');
-            $table->foreignId('usuario_id')->constrained('usuarios'); // Evaluator/Responsible (RF20)
+            $table->foreignId('usuario_id')->constrained('usuarios'); // Evaluator/Responsible
 
-            $table->date('fecha'); // RF14
-            $table->string('tipo'); // E.g., Técnica, Psicológica (RF13)
-            $table->decimal('puntaje', 5, 2)->nullable(); // RF14
-            $table->text('comentarios')->nullable(); // RF14
+            $table->date('fecha');
+            $table->string('tipo'); // Técnica, Psicológica
+            $table->decimal('puntaje', 5, 2)->nullable();
+            $table->text('comentarios')->nullable();
             $table->timestamps();
         });
     }

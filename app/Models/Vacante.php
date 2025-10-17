@@ -18,6 +18,7 @@ class Vacante extends Model
         'estado',
     ];
 
+    //Relaciones
     public function postulaciones()
     {
         return $this->hasMany(Postulacion::class);

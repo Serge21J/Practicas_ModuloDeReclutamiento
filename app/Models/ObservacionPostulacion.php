@@ -15,6 +15,7 @@ class ObservacionPostulacion extends Model
         'comentario',
     ];
 
+    //Relaciones
     public function postulacion()
     {
         return $this->belongsTo(Postulacion::class);
@@ -22,7 +23,7 @@ class ObservacionPostulacion extends Model
 
     public function usuario()
     {
-        // El usuario que registró la observación (RF22)
+        // El usuario que registró la observación
         return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 }

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->text('requisitos')->nullable();
             $table->date('fecha_publicacion');
             $table->date('fecha_cierre')->nullable();
-            $table->tinyInteger('estado')->default(1); // 1: Activa, 2: Cerrada, 3: Cancelada (RF03)
+            $table->tinyInteger('estado')->default(1); // 1: Activa, 2: Cerrada, 3: Cancelada
             $table->timestamps();
             $table->softDeletes();
         });

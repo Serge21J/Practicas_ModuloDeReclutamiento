@@ -34,7 +34,6 @@ class CrudUsuario extends Component
         ]);
     }
 
-    // === ABRIR / CERRAR MODAL ===
     public function openModal()
     {
         $this->resetFields();
@@ -52,7 +51,7 @@ class CrudUsuario extends Component
         $this->resetErrorBag();
     }
 
-    // === REGLAS DE VALIDACIÓN ===
+    // Reglas de validación
     protected function rules()
     {
         return [
@@ -76,7 +75,7 @@ class CrudUsuario extends Component
         'cargo.required' => 'El cargo es obligatorio.',
     ];
 
-    // === GUARDAR / ACTUALIZAR ===
+    // Guardar
     public function save()
     {
         $this->validate();
@@ -97,7 +96,7 @@ class CrudUsuario extends Component
 
         Usuario::updateOrCreate(['id' => $this->usuario_id], $data);
 
-        session()->flash('message', $this->usuario_id ? '✅ Usuario actualizado correctamente.' : '✅ Usuario registrado exitosamente.');
+        session()->flash('message', $this->usuario_id ? ' Usuario actualizado correctamente.' : ' Usuario registrado exitosamente.');
 
         $this->closeModal();
         $this->resetFields();
@@ -120,12 +119,12 @@ class CrudUsuario extends Component
         $this->isModalOpen = true;
     }
 
-    // === ELIMINAR ===
+    // Elminar
     public function delete($id)
     {
         $usuario = Usuario::findOrFail($id);
         $usuario->delete();
 
-        session()->flash('message', '🗑️ Usuario eliminado correctamente.');
+        session()->flash('message', ' Usuario eliminado correctamente.');
     }
 }

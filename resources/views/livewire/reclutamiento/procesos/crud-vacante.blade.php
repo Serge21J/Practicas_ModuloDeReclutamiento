@@ -1,9 +1,9 @@
 <div class="text-gray-900">
-    {{-- 🧭 Breadcrumb --}}
+    {{-- Breadcrumb --}}
     <nav class="flex mb-6" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-2">
             <li>
-                <a href="{{ route('dashboard') }}" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600">
+                <a href="{{ route('dashboard') }}" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-800">
                     <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                         <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4h2v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
                     </svg>
@@ -23,24 +23,26 @@
                     <svg class="w-3 h-3 text-gray-400 mx-1" fill="none" viewBox="0 0 6 10">
                         <path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m1 9 4-4-4-4"/>
                     </svg>
-                    <span class="text-sm font-semibold text-indigo-700">Vacantes</span>
+                    <span class="text-sm font-semibold text-blue-800">Vacantes</span>
                 </div>
             </li>
         </ol>
     </nav>
 
-    {{-- 🏷 Encabezado --}}
+    {{-- Encabezado --}}
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-3xl font-extrabold text-gray-900">GESTIÓN DE VACANTES</h1>
-        <button wire:click="create" class="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition-all">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        <button wire:click="create" class="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-80s0 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
             </svg>
             Nueva Vacante
         </button>
     </div>
 
-    {{-- 🔍 Filtros y búsqueda --}}
+    {{-- Filtros y búsqueda --}}
     <div class="bg-white p-5 mb-6 rounded-xl shadow border border-gray-200 flex flex-col md:flex-row gap-4 md:items-end md:justify-between">
         <div class="flex-1">
             <label class="block text-sm font-medium text-gray-700 mb-1">Buscar por cargo o descripción</label>
@@ -58,7 +60,7 @@
         </div>
     </div>
 
-    {{-- ✅ Mensaje de éxito --}}
+    {{-- Mensaje de éxito --}}
     @if (session()->has('message'))
         <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg shadow-sm flex items-center gap-2">
             <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,7 +73,7 @@
         </div>
     @endif
 
-    {{-- 📋 Tabla --}}
+    {{-- Tabla --}}
     <div class="bg-white rounded-2xl shadow-lg p-6">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
@@ -135,7 +137,7 @@
         </div>
     </div>
 
-    {{-- 🪟 Modal --}}
+    {{-- Modal --}}
     @if($isModalOpen)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 bg-opacity-50">
             <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 relative">

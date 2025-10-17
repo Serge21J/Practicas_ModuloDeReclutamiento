@@ -18,6 +18,7 @@ class EvaluacionPostulante extends Model
         'comentarios',
     ];
 
+    //Relaciones
     public function postulacion()
     {
         return $this->belongsTo(Postulacion::class);
@@ -25,7 +26,7 @@ class EvaluacionPostulante extends Model
 
     public function evaluador()
     {
-        // El usuario que aplicó la evaluación (RF20)
+        // El usuario que aplicó la evaluación
         return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 }

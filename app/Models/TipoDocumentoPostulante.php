@@ -15,6 +15,7 @@ class TipoDocumentoPostulante extends Model
         'estado',
     ];
 
+    //Relaciones
     public function documentosPostulantes()
     {
         return $this->hasMany(DocumentoPostulante::class);

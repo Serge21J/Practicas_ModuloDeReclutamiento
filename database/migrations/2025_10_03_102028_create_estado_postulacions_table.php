@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('estado_postulacions', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre')->unique(); // E.g., Postulado, Evaluando, Aprobado (RF07)
+            $table->string('nombre')->unique(); // Postulado, Evaluando, Aprobado
             $table->string('descripcion')->nullable();
             $table->tinyInteger('estado')->default(1);
             $table->timestamps();

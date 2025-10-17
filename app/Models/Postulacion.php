@@ -19,7 +19,7 @@ class Postulacion extends Model
         'observaciones',
     ];
 
-    // Relaciones BELONGS TO
+    // Relaciones
     public function postulante()
     {
         return $this->belongsTo(Postulante::class);
@@ -42,11 +42,10 @@ class Postulacion extends Model
 
     public function usuarioRegistro()
     {
-        // Un usuario de la tabla 'users' registró la postulación (RF19)
+        // Un usuario registró la postulación
         return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 
-    // Relaciones HAS MANY
     public function entrevistas()
     {
         return $this->hasMany(Entrevista::class);

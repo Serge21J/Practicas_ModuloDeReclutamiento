@@ -10,18 +10,18 @@ class CrudFuenteReclutamiento extends Component
 {
     use WithPagination;
 
-    // 🧩 Propiedades
+    // Propiedades
     public $fuente_id;
     public $nombre;
     public $descripcion;
     public $estado = 1;
     public $isModalOpen = false;
 
-    // 🔍 Filtros y búsqueda
+    // Filtros y búsqueda
     public $search = '';
     public $filtro_estado = '';
 
-    // 🧾 Mensajes personalizados
+    // Mensajes personalizados
     protected $messages = [
         'nombre.required' => 'El nombre de la fuente es obligatorio.',
         'nombre.unique' => 'Este nombre de fuente ya está registrado.',
@@ -29,7 +29,7 @@ class CrudFuenteReclutamiento extends Component
         'estado.required' => 'El estado (Activo/Inactivo) es obligatorio.',
     ];
 
-    // 📜 Reglas de validación
+    // Reglas de validación
     protected function rules()
     {
         return [
@@ -39,7 +39,7 @@ class CrudFuenteReclutamiento extends Component
         ];
     }
 
-    // 🧹 Resetear formulario
+    // Resetear formulario
     public function resetForm()
     {
         $this->fuente_id = null;
@@ -50,14 +50,14 @@ class CrudFuenteReclutamiento extends Component
         $this->resetValidation();
     }
 
-    // ➕ Crear
+    // Crear
     public function create()
     {
         $this->resetForm();
         $this->isModalOpen = true;
     }
 
-    // 💾 Guardar
+    // Guardar
     public function store()
     {
         $this->validate();
@@ -75,7 +75,7 @@ class CrudFuenteReclutamiento extends Component
         $this->resetForm();
     }
 
-    // ✏️ Editar
+    // Editar
     public function edit($id)
     {
         $fuente = FuenteReclutamiento::findOrFail($id);
@@ -87,14 +87,14 @@ class CrudFuenteReclutamiento extends Component
         $this->isModalOpen = true;
     }
 
-    // 🗑️ Eliminar
+    // Eliminar
     public function delete($id)
     {
         FuenteReclutamiento::find($id)->delete();
         session()->flash('message', 'Fuente de Reclutamiento eliminada exitosamente.');
     }
 
-    // 🔍 Render con filtros dinámicos
+    // Render con filtros dinámicos
     public function render()
     {
         $query = FuenteReclutamiento::query();

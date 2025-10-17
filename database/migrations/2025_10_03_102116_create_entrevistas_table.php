@@ -12,11 +12,11 @@ return new class extends Migration
             $table->id();
             // Foreign Keys
             $table->foreignId('postulacion_id')->constrained('postulacions')->onDelete('cascade');
-            $table->foreignId('usuario_id')->constrained('usuarios'); // Evaluator/Responsible (RF20)
+            $table->foreignId('usuario_id')->constrained('usuarios'); // Evaluator/Responsible
 
-            $table->timestamp('fecha'); // RF11
-            $table->string('resultado')->nullable(); // RF11
-            $table->text('comentarios')->nullable(); // RF11, RF12
+            $table->timestamp('fecha'); 
+            $table->string('resultado')->nullable();
+            $table->text('comentarios')->nullable();
             $table->timestamps();
         });
     }

@@ -10,18 +10,18 @@ class CrudTipoDocumento extends Component
 {
     use WithPagination;
 
-    // 🧩 Propiedades
+    // Propiedades
     public $tipo_id;
     public $nombre;
     public $descripcion;
     public $estado = 1;
     public $isModalOpen = false;
 
-    // 🔍 Filtros
+    // Filtros
     public $search = '';
     public $filtro_estado = '';
 
-    // 🧾 Mensajes personalizados
+    // Mensajes personalizados
     protected $messages = [
         'nombre.required' => 'El nombre del tipo de documento es obligatorio.',
         'nombre.unique' => 'Este tipo de documento ya está registrado.',
@@ -29,7 +29,7 @@ class CrudTipoDocumento extends Component
         'estado.required' => 'Debe seleccionar un estado (Activo/Inactivo).',
     ];
 
-    // 📜 Reglas de validación
+    // Reglas de validación
     protected function rules()
     {
         return [
@@ -39,7 +39,7 @@ class CrudTipoDocumento extends Component
         ];
     }
 
-    // 🧹 Resetear formulario
+    // Resetear formulario
     public function resetForm()
     {
         $this->tipo_id = null;
@@ -50,14 +50,14 @@ class CrudTipoDocumento extends Component
         $this->resetValidation();
     }
 
-    // ➕ Crear
+    // Crear
     public function create()
     {
         $this->resetForm();
         $this->isModalOpen = true;
     }
 
-    // 💾 Guardar
+    // Guardar
     public function store()
     {
         $this->validate();
@@ -75,7 +75,7 @@ class CrudTipoDocumento extends Component
         $this->resetForm();
     }
 
-    // ✏️ Editar
+    // Editar
     public function edit($id)
     {
         $tipo = TipoDocumentoPostulante::findOrFail($id);
@@ -87,14 +87,14 @@ class CrudTipoDocumento extends Component
         $this->isModalOpen = true;
     }
 
-    // 🗑️ Eliminar
+    // Eliminar
     public function delete($id)
     {
         TipoDocumentoPostulante::find($id)->delete();
         session()->flash('message', 'Tipo de documento eliminado exitosamente.');
     }
 
-    // 🔍 Render con filtros dinámicos
+    // Render con filtros dinámicos
     public function render()
     {
         $query = TipoDocumentoPostulante::query();

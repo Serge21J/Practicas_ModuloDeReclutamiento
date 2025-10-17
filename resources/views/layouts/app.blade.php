@@ -414,16 +414,18 @@
                                                 </a>
                                             </li>
                                             @endcan
-                                            
+                                            {{--
                                             @can('ver_documentos_postulante')
-                                            <li>
-                                                <a href="{{ route('reclutamiento.postulaciones.documentos') }}"
-                                                    class="block p-2 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
-                                                    Documentos
-                                                </a>
-                                            </li>
+                                                @isset($postulacion)
+                                                    <li>
+                                                        <a href="{{ route('reclutamiento.postulaciones.documentos', ['postulacion' => $postulacion->id]) }}"
+                                                            class="block p-2 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+                                                            Documentos
+                                                        </a>
+                                                    </li>
+                                                @endisset
                                             @endcan
-                                            
+                                            --}}
                                             @can('ver_entrevistas')
                                             <li>
                                                 <a href="{{ route('reclutamiento.postulaciones.entrevistas') }}"

@@ -10,21 +10,21 @@ class CrudEstadoPostulacion extends Component
 {
     use WithPagination;
 
-    // 🧩 Propiedades
+    // Propiedades
     public $estado_id;
     public $nombre;
     public $descripcion;
     public $estado = 1;
     public $isModalOpen = false;
 
-    // 🔍 Filtros y búsqueda
+    // Filtros y búsqueda
     public $search = '';
     public $filtro_estado = '';
 
-    // 📋 Lista de nombres válidos
+    // Lista de nombres válidos
     public $nombres_validos = ['Postulado', 'Evaluado', 'Rechazado', 'Aprobado', 'Contratado'];
 
-    // 🧾 Mensajes personalizados
+    // Mensajes personalizados
     protected $messages = [
         'nombre.required' => 'El nombre del estado es obligatorio.',
         'nombre.in' => 'El nombre debe ser uno de los valores permitidos: Postulado, Evaluado, Rechazado, Aprobado o Contratado.',
@@ -32,7 +32,7 @@ class CrudEstadoPostulacion extends Component
         'estado.required' => 'El estado (Activo/Inactivo) es obligatorio.',
     ];
 
-    // 📜 Reglas de validación
+    // Reglas de validación
     protected function rules()
     {
         return [
@@ -42,7 +42,7 @@ class CrudEstadoPostulacion extends Component
         ];
     }
 
-    // 🧹 Resetear formulario
+    // Resetear formulario
     public function resetForm()
     {
         $this->estado_id = null;
@@ -53,14 +53,14 @@ class CrudEstadoPostulacion extends Component
         $this->resetValidation();
     }
 
-    // ➕ Crear
+    // Crear
     public function create()
     {
         $this->resetForm();
         $this->isModalOpen = true;
     }
 
-    // 💾 Guardar o actualizar
+    // Guardar o actualizar
     public function store()
     {
         $this->validate();
@@ -81,7 +81,7 @@ class CrudEstadoPostulacion extends Component
         $this->resetForm();
     }
 
-    // ✏️ Editar
+    // Editar
     public function edit($id)
     {
         $estado = EstadoPostulacion::findOrFail($id);
@@ -93,14 +93,14 @@ class CrudEstadoPostulacion extends Component
         $this->isModalOpen = true;
     }
 
-    // 🗑️ Eliminar
+    // Eliminar
     public function delete($id)
     {
         EstadoPostulacion::find($id)?->delete();
         session()->flash('message', 'Estado de Postulación eliminado exitosamente.');
     }
 
-    // 🔍 Render con filtros dinámicos
+    // Render con filtros dinámicos
     public function render()
     {
         $query = EstadoPostulacion::query();

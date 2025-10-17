@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('tipo_documento_postulantes', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre')->unique(); // E.g., CV, Certificado, Carta (RF16)
+            $table->string('nombre')->unique(); // CV, Certificado, Carta
             $table->string('descripcion')->nullable();
             $table->tinyInteger('estado')->default(1);
             $table->timestamps();

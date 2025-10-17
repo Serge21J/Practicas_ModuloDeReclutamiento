@@ -143,11 +143,16 @@ class CrudPostulacion extends Component
         session()->flash('message', 'Postulación eliminada correctamente.');
     }
 
+    public function abrirDocumentos($postulacion_id)
+    {
+        return redirect()->route('reclutamiento.postulaciones.documentos', ['postulacion' => $postulacion_id]);
+    }
+
     public function render()
     {
         $query = Postulacion::with(['postulante', 'vacante', 'estadoPostulacion', 'fuente', 'usuarioRegistro']);
 
-        // Aplicar filtros si existen
+        // Aplicación de filtros
         if (!empty($this->filters)) {
 
             if (!empty($this->filters['search'])) {
@@ -189,11 +194,11 @@ class CrudPostulacion extends Component
 
         return view('livewire.reclutamiento.procesos.crud-postulacion', [
             'postulaciones' => $postulaciones,
-            'postulantes' => Postulante::all(),
-            'vacantes' => Vacante::all(),
-            'estados' => EstadoPostulacion::all(),
-            'fuentes' => FuenteReclutamiento::all(),
-            'usuarios' => Usuario::all(),
+            'postulantes' => Postulante::paginate(10),
+            'vacantes' => Vacante::paginate(10),
+            'estados' => EstadoPostulacion::paginate(10),
+            'fuentes' => FuenteReclutamiento::paginate(10),
+            'usuarios' => Usuario::paginate(10),
         ]);
     }
 }

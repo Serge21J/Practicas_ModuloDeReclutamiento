@@ -15,10 +15,10 @@ return new class extends Migration
             $table->foreignId('vacante_id')->constrained('vacantes');
             $table->foreignId('estado_postulacion_id')->constrained('estado_postulacions');
             $table->foreignId('fuente_id')->constrained('fuentes_reclutamiento');
-            $table->foreignId('usuario_id')->constrained('usuarios'); // FK a la tabla 'users' (RF19)
+            $table->foreignId('usuario_id')->constrained('usuarios');
 
-            $table->date('fecha_postulacion'); // RF08
-            $table->text('observaciones')->nullable(); // RF08
+            $table->date('fecha_postulacion');
+            $table->text('observaciones')->nullable();
             $table->timestamps();
 
             $table->unique(['postulante_id', 'vacante_id']);

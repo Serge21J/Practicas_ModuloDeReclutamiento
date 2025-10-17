@@ -17,6 +17,7 @@ class DocumentoPostulante extends Model
         'fecha_subida',
     ];
 
+    //Relaciones
     public function postulante()
     {
         return $this->belongsTo(Postulante::class);
@@ -24,6 +25,6 @@ class DocumentoPostulante extends Model
 
     public function tipoDocumento()
     {
-        return $this->belongsTo(TipoDocumentoPostulante::class);
+        return $this->belongsTo(TipoDocumentoPostulante::class, 'tipo_documento_postulante_id');
     }
 }

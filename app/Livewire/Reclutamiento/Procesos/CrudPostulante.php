@@ -34,7 +34,7 @@ class CrudPostulante extends Component
         ]);
     }
 
-    // === ABRIR / CERRAR MODAL ===
+    // Modales
     public function openModal()
     {
         $this->resetFields();
@@ -52,7 +52,7 @@ class CrudPostulante extends Component
         $this->resetErrorBag();
     }
 
-    // === REGLAS DE VALIDACIÓN ===
+    // Reglas de validación
     protected function rules()
     {
         return [
@@ -91,7 +91,7 @@ class CrudPostulante extends Component
         'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
     ];
 
-    // === GUARDAR / ACTUALIZAR ===
+    // Guardar
     public function save()
     {
         $this->validate();
@@ -110,13 +110,13 @@ class CrudPostulante extends Component
             ]
         );
 
-        session()->flash('message', $this->postulante_id ? '✅ Postulante actualizado correctamente.' : '✅ Postulante creado exitosamente.');
+        session()->flash('message', $this->postulante_id ? ' Postulante actualizado correctamente.' : ' Postulante creado exitosamente.');
 
         $this->closeModal();
         $this->resetFields();
     }
 
-    // === EDITAR ===
+    // Editar
     public function edit($id)
     {
         $postulante = Postulante::findOrFail($id);
@@ -134,12 +134,12 @@ class CrudPostulante extends Component
         $this->isModalOpen = true;
     }
 
-    // === ELIMINAR ===
+    // Eliminar
     public function delete($id)
     {
         $postulante = Postulante::findOrFail($id);
         $postulante->delete();
 
-        session()->flash('message', '🗑️ Postulante eliminado correctamente.');
+        session()->flash('message', ' Postulante eliminado correctamente.');
     }
 }

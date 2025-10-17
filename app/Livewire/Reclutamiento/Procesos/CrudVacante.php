@@ -115,7 +115,7 @@ class CrudVacante extends Component
         $vacante = Vacante::find($id);
 
         if ($vacante) {
-            $vacante->delete(); // SoftDelete
+            $vacante->delete();
             session()->flash('message', 'Vacante eliminada correctamente.');
         }
     }

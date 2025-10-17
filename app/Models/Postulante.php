@@ -21,9 +21,10 @@ class Postulante extends Model
         'estado',
     ];
 
+    //Relaciones
     public function postulaciones()
     {
-        // Un Postulante puede tener muchas Postulaciones (RF05)
+        // Un Postulante puede tener muchas Postulaciones
         return $this->hasMany(Postulacion::class);
     }
 
