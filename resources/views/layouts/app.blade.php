@@ -426,6 +426,7 @@
                                                 @endisset
                                             @endcan
                                             --}}
+                                            {{--
                                             @can('ver_entrevistas')
                                             <li>
                                                 <a href="{{ route('reclutamiento.postulaciones.entrevistas') }}"
@@ -434,7 +435,7 @@
                                                 </a>
                                             </li>
                                             @endcan
-                                            
+                                            --}}
                                             @can('ver_evaluaciones')
                                             <li>
                                                 <a href="{{ route('reclutamiento.postulaciones.evaluaciones') }}"

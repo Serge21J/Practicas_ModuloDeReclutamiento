@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('entrevistas', function (Blueprint $table) {
             $table->id();
-            // Foreign Keys
             $table->foreignId('postulacion_id')->constrained('postulacions')->onDelete('cascade');
             $table->foreignId('usuario_id')->constrained('usuarios'); // Evaluator/Responsible
 

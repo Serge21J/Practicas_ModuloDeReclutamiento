@@ -205,6 +205,17 @@
                                     </svg>
                                 </button>
 
+                                {{-- 🎤 Entrevista --}}
+                                <a href="{{ route('reclutamiento.postulaciones.entrevistas', $p->id) }}"
+                                    class="p-2 rounded-lg text-green-600 hover:bg-green-50 transition"
+                                    title="Entrevista">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M12 11.25c1.242 0 2.25-1.008 2.25-2.25S13.242 6.75 12 6.75 9.75 7.758 9.75 9s1.008 2.25 2.25 2.25zM6 20.25v-.75a6 6 0 0112 0v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </a>
+
                                 <button wire:click="eliminar({{ $p->id }})"
                                     class="p-2 rounded-lg text-red-600 hover:bg-red-50 transition">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -328,5 +339,4 @@
             </div>
         </div>
     @endif
-
 </div>

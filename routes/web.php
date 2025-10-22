@@ -148,9 +148,9 @@ Route::prefix('reclutamiento/postulaciones')->name('reclutamiento.postulaciones.
         ->name('documentos')
         ->middleware(['auth']);
 
-    Route::get('/entrevistas', FormEntrevista::class)
+    Route::get('/{postulacion}/entrevistas', FormEntrevista::class)
         ->name('entrevistas')
-        ->can('reclutamiento.postulaciones.entrevistas');
+        ->middleware(['auth']);
 
     Route::get('/evaluaciones', FormEvaluacion::class)
         ->name('evaluaciones')
