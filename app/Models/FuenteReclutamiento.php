@@ -17,6 +17,11 @@ class FuenteReclutamiento extends Model
         'estado',
     ];
 
+    public function scopeActivos($query)
+    {
+        return $query->where('estado', '1');
+    }
+    
     //Relaciones    
     public function postulaciones()
     {

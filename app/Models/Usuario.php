@@ -34,6 +34,11 @@ class Usuario extends Authenticatable
         'password' => 'hashed',
     ];
 
+    public function scopeActivos($query)
+    {
+        return $query->where('estado', '1');
+    }
+    
     //Relaciones
     public function postulacionesRegistradas()
     {

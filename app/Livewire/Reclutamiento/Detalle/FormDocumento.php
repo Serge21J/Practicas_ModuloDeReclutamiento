@@ -39,7 +39,7 @@ class FormDocumento extends Component
     {
         $this->postulacion = Postulacion::with('postulante')->findOrFail($postulacion);
         $this->postulante = $this->postulacion->postulante ?? null;
-        $this->tiposDocumento = TipoDocumentoPostulante::all();
+        $this->tiposDocumento = TipoDocumentoPostulante::activos()->orderBy('nombre')->get();
     }
 
     public function openModal()
@@ -148,8 +148,14 @@ class FormDocumento extends Component
                 ->paginate(5)
             : collect();
 
+        // 🔹 Solo tipos activos
+        $tiposDocumento = TipoDocumentoPostulante::activos()
+            ->orderBy('nombre')
+            ->get();
+
         return view('livewire.reclutamiento.detalle.form-documento', [
             'documentos' => $documentos,
+            'tiposDocumento' => $tiposDocumento,
             'isModalOpen' => $this->isModalOpen,
             'editMode' => $this->editMode,
         ]);

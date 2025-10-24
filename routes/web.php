@@ -152,13 +152,13 @@ Route::prefix('reclutamiento/postulaciones')->name('reclutamiento.postulaciones.
         ->name('entrevistas')
         ->middleware(['auth']);
 
-    Route::get('/evaluaciones', FormEvaluacion::class)
+    Route::get('/{postulacion}/evaluaciones', FormEvaluacion::class)
         ->name('evaluaciones')
-        ->can('reclutamiento.postulaciones.evaluaciones');
+        ->middleware(['auth']);
 
-    Route::get('/observaciones', FormObservacion::class)
+    Route::get('/{postulacion}/observaciones', FormObservacion::class)
         ->name('observaciones')
-        ->can('reclutamiento.postulaciones.observaciones');
+        ->middleware(['auth']);
 }); 
 // ------------------------
 // DESCARGA SEGURA DE DOCUMENTOS

@@ -17,7 +17,7 @@ class CrudVacante extends Component
     public $isModalOpen = false;
 
     protected $rules = [
-        'cargo' => 'required|string|max:255|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/',
+        'cargo' => 'required|string|max:255|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s]+$/',
         'descripcion' => 'required|string|max:500',
         'requisitos' => 'required|string|max:500',
         'fecha_publicacion' => 'required|date',
@@ -27,7 +27,7 @@ class CrudVacante extends Component
 
     protected $messages = [
         'cargo.required' => 'El cargo es obligatorio.',
-        'cargo.regex' => 'El cargo solo puede contener letras y espacios.',
+        'cargo.regex' => 'El cargo solo puede contener letras, espaciosy números.',
         'descripcion.required' => 'La descripción es obligatoria.',
         'requisitos.required' => 'Los requisitos son obligatorios.',
         'fecha_publicacion.required' => 'La fecha de publicación es obligatoria.',

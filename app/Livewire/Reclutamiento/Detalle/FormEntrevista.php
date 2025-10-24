@@ -106,7 +106,7 @@ class FormEntrevista extends Component
             'entrevistas' => Entrevista::where('postulacion_id', $this->postulacion->id)
                 ->orderBy('fecha', 'desc')
                 ->paginate(5),
-            'evaluadores' => Usuario::orderBy('nombre')->get(),
+            'evaluadores' => Usuario::activos()->orderBy('nombre')->get(),
         ]);
     }
 }

@@ -436,6 +436,7 @@
                                             </li>
                                             @endcan
                                             --}}
+                                            {{--
                                             @can('ver_evaluaciones')
                                             <li>
                                                 <a href="{{ route('reclutamiento.postulaciones.evaluaciones') }}"
@@ -444,7 +445,8 @@
                                                 </a>
                                             </li>
                                             @endcan
-                                            
+                                            --}}
+                                            {{--
                                             @can('ver_observaciones')
                                             <li>
                                                 <a href="{{ route('reclutamiento.postulaciones.observaciones') }}"
@@ -453,6 +455,7 @@
                                                 </a>
                                             </li>
                                             @endcan
+                                            --}}
                                         </ul>
                                     </li>
                                     @endif

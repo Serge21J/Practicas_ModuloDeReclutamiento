@@ -24,7 +24,7 @@ class EvaluacionPostulante extends Model
         return $this->belongsTo(Postulacion::class);
     }
 
-    public function evaluador()
+    public function usuario()
     {
         // El usuario que aplicó la evaluación
         return $this->belongsTo(Usuario::class, 'usuario_id');

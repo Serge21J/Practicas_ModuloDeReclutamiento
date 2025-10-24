@@ -195,10 +195,10 @@ class CrudPostulacion extends Component
         return view('livewire.reclutamiento.procesos.crud-postulacion', [
             'postulaciones' => $postulaciones,
             'postulantes' => Postulante::paginate(10),
-            'vacantes' => Vacante::paginate(10),
-            'estados' => EstadoPostulacion::paginate(10),
-            'fuentes' => FuenteReclutamiento::paginate(10),
-            'usuarios' => Usuario::paginate(10),
+            'vacantes' => Vacante::activos()->orderBy('cargo')->get(),
+            'estados' => EstadoPostulacion::activos()->orderBy('nombre')->paginate(10),
+            'fuentes' => FuenteReclutamiento::activos()->orderBy('nombre')->paginate(10),
+            'usuarios' => Usuario::activos()->orderBy('nombre')->paginate(10),
         ]);
     }
 }
