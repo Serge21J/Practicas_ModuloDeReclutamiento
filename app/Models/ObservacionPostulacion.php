@@ -21,6 +21,11 @@ class ObservacionPostulacion extends Model
         return $this->belongsTo(Postulacion::class);
     }
 
+    public function scopeActivos($query)
+    {
+        return $query->where('estado', '1');
+    }
+
     public function usuario()
     {
         // El usuario que registró la observación
