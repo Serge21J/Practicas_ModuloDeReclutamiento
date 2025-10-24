@@ -19,7 +19,47 @@ class Postulacion extends Model
         'observaciones',
     ];
 
-    // Relaciones
+    protected static function booted()
+    {
+        // ✅ Al crear una postulación (solo si se crea directamente, no duplicar)
+        static::created(function ($postulacion) {
+            // Verifica que la vacante exista y que no se haya contado ya
+            if ($postulacion->vacante && !$postulacion->wasRecentlyCreatedHandled) {
+                $postulacion->vacante->increment('vacantes_ocupadas');
+                // Marcamos como ya manejado para evitar doble incremento
+                $postulacion->wasRecentlyCreatedHandled = true;
+            }
+        });
+
+        // ✅ Al eliminar una postulación
+        static::deleted(function ($postulacion) {
+            if ($postulacion->vacante) {
+                $postulacion->vacante->decrement('vacantes_ocupadas');
+            }
+        });
+
+        // ✅ Al actualizar (si cambia de vacante)
+        static::updating(function ($postulacion) {
+            if ($postulacion->isDirty('vacante_id')) {
+                $oldVacanteId = $postulacion->getOriginal('vacante_id');
+                $newVacanteId = $postulacion->vacante_id;
+
+                // Restar en la anterior
+                if ($oldVacanteId && $oldVacante = Vacante::find($oldVacanteId)) {
+                    $oldVacante->decrement('vacantes_ocupadas');
+                }
+
+                // Sumar en la nueva
+                if ($newVacanteId && $newVacante = Vacante::find($newVacanteId)) {
+                    $newVacante->increment('vacantes_ocupadas');
+                }
+            }
+        });
+    }
+
+    // =============================================
+    // 🔗 RELACIONES
+    // =============================================
     public function postulante()
     {
         return $this->belongsTo(Postulante::class);
@@ -42,7 +82,6 @@ class Postulacion extends Model
 
     public function usuarioRegistro()
     {
-        // Un usuario registró la postulación
         return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 

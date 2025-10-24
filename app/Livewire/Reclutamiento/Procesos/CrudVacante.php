@@ -12,6 +12,7 @@ class CrudVacante extends Component
 
     public $vacante_id;
     public $cargo, $descripcion, $requisitos, $fecha_publicacion, $fecha_cierre, $estado;
+    public $cantidad_vacantes, $vacantes_ocupadas = 0; // 🆕 Campos reales según tu BD
     public $search = '';
     public $filtro_estado = '';
     public $isModalOpen = false;
@@ -23,16 +24,19 @@ class CrudVacante extends Component
         'fecha_publicacion' => 'required|date',
         'fecha_cierre' => 'nullable|date|after_or_equal:fecha_publicacion',
         'estado' => 'required|in:1,2,3',
+        'cantidad_vacantes' => 'required|integer|min:1', // 🆕 Validación para número de cupos
     ];
 
     protected $messages = [
         'cargo.required' => 'El cargo es obligatorio.',
-        'cargo.regex' => 'El cargo solo puede contener letras, espaciosy números.',
+        'cargo.regex' => 'El cargo solo puede contener letras, espacios y números.',
         'descripcion.required' => 'La descripción es obligatoria.',
         'requisitos.required' => 'Los requisitos son obligatorios.',
         'fecha_publicacion.required' => 'La fecha de publicación es obligatoria.',
         'fecha_cierre.after_or_equal' => 'La fecha de cierre debe ser igual o posterior a la fecha de publicación.',
         'estado.required' => 'Debe seleccionar un estado.',
+        'cantidad_vacantes.required' => 'Debe indicar el número de vacantes disponibles.', // 🆕
+        'cantidad_vacantes.min' => 'Debe haber al menos una vacante disponible.', // 🆕
     ];
 
     public function render()
@@ -84,6 +88,8 @@ class CrudVacante extends Component
         $this->fecha_publicacion = $vacante->fecha_publicacion;
         $this->fecha_cierre = $vacante->fecha_cierre;
         $this->estado = $vacante->estado;
+        $this->cantidad_vacantes = $vacante->cantidad_vacantes; // 🆕 Campo real
+        $this->vacantes_ocupadas = $vacante->vacantes_ocupadas; // 🆕 Campo real
 
         $this->isModalOpen = true;
     }
@@ -92,6 +98,7 @@ class CrudVacante extends Component
     {
         $this->validate();
 
+        $this->cantidad_vacantes = (int) $this->cantidad_vacantes;
         Vacante::updateOrCreate(
             ['id' => $this->vacante_id],
             [
@@ -101,10 +108,16 @@ class CrudVacante extends Component
                 'fecha_publicacion' => $this->fecha_publicacion,
                 'fecha_cierre' => $this->fecha_cierre,
                 'estado' => $this->estado,
+                'cantidad_vacantes' => $this->cantidad_vacantes, // 🆕
+                // si es nuevo, inicia en 0
+                'vacantes_ocupadas' => $this->vacante_id ? $this->vacantes_ocupadas : 0, // 🆕
             ]
         );
 
-        session()->flash('message', $this->vacante_id ? 'Vacante actualizada exitosamente.' : 'Vacante creada correctamente.');
+        session()->flash('message', $this->vacante_id
+            ? 'Vacante actualizada exitosamente.'
+            : 'Vacante creada correctamente.'
+        );
 
         $this->resetForm();
         $this->isModalOpen = false;
@@ -122,7 +135,17 @@ class CrudVacante extends Component
 
     public function resetForm()
     {
-        $this->reset(['vacante_id', 'cargo', 'descripcion', 'requisitos', 'fecha_publicacion', 'fecha_cierre', 'estado']);
+        $this->reset([
+            'vacante_id',
+            'cargo',
+            'descripcion',
+            'requisitos',
+            'fecha_publicacion',
+            'fecha_cierre',
+            'estado',
+            'cantidad_vacantes',
+            'vacantes_ocupadas',
+        ]);
         $this->isModalOpen = false;
     }
 }

@@ -101,7 +101,16 @@ class CrudPostulacion extends Component
     {
         $this->validate();
 
-        Postulacion::updateOrCreate(
+        // 🔹 Verificar si la vacante aún tiene cupos disponibles
+        $vacante = Vacante::findOrFail($this->vacante_id);
+        if ($vacante->vacantes_ocupadas >= $vacante->cantidad_vacantes) {
+            session()->flash('error', 'Esta vacante ya no tiene cupos disponibles.');
+            return;
+        }
+
+        // Crear o actualizar la postulación
+        $nueva = !$this->postulacion_id;
+        $postulacion = Postulacion::updateOrCreate(
             ['id' => $this->postulacion_id],
             [
                 'postulante_id' => $this->postulante_id,
@@ -139,7 +148,23 @@ class CrudPostulacion extends Component
 
     public function eliminar($id)
     {
-        Postulacion::findOrFail($id)->delete();
+        $postulacion = Postulacion::findOrFail($id);
+
+        // 🔹 Liberar cupo si la vacante aún existe
+        if ($postulacion->vacante) {
+            $vacante = $postulacion->vacante;
+
+            if ($vacante->vacantes_ocupadas > 0) {
+                $vacante->decrement('vacantes_ocupadas');
+            }
+
+            // 🔸 Si estaba cerrada pero aún hay cupos, reabrirla
+            if ($vacante->estado == 2 && $vacante->vacantes_ocupadas < $vacante->cantidad_vacantes) {
+                $vacante->update(['estado' => 1]); // 1 = Activa
+            }
+        }
+
+        $postulacion->delete();
         session()->flash('message', 'Postulación eliminada correctamente.');
     }
 
@@ -152,9 +177,8 @@ class CrudPostulacion extends Component
     {
         $query = Postulacion::with(['postulante', 'vacante', 'estadoPostulacion', 'fuente', 'usuarioRegistro']);
 
-        // Aplicación de filtros
+        // Aplicar filtros
         if (!empty($this->filters)) {
-
             if (!empty($this->filters['search'])) {
                 $query->where(function ($q) {
                     $q->whereHas('postulante', function ($sub) {
@@ -195,7 +219,13 @@ class CrudPostulacion extends Component
         return view('livewire.reclutamiento.procesos.crud-postulacion', [
             'postulaciones' => $postulaciones,
             'postulantes' => Postulante::paginate(10),
-            'vacantes' => Vacante::activos()->orderBy('cargo')->get(),
+
+            // 🔹 Solo mostrar vacantes activas con cupos disponibles
+            'vacantes' => Vacante::where('estado', 1)
+                ->whereColumn('vacantes_ocupadas', '<', 'cantidad_vacantes')
+                ->orderBy('cargo')
+                ->get(),
+
             'estados' => EstadoPostulacion::activos()->orderBy('nombre')->paginate(10),
             'fuentes' => FuenteReclutamiento::activos()->orderBy('nombre')->paginate(10),
             'usuarios' => Usuario::activos()->orderBy('nombre')->paginate(10),

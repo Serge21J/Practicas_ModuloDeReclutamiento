@@ -87,7 +87,7 @@
                 </select>
             </div>
 
-            {{-- Estado de Postulación --}}
+            {{--  de Postulación --}}
             <div>
                 <label for="estado_postulacion_id" class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
                 <select id="estado_postulacion_id" wire:model="filtro_estado_id"
@@ -286,14 +286,19 @@
                         </select>
                         @error('postulante_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
-
+                    
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Vacante</label>
                         <select wire:model="vacante_id"
                             class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
                             <option value="">Seleccione...</option>
                             @foreach($vacantes as $v)
-                                <option value="{{ $v->id }}">{{ $v->cargo }}</option>
+                                @php
+                                    $disponibles = $v->cantidad_vacantes - $v->vacantes_ocupadas;
+                                @endphp
+                                <option value="{{ $v->id }}">
+                                    {{ $v->cargo }} ({{ $disponibles }} disponibles)
+                                </option>
                             @endforeach
                         </select>
                         @error('vacante_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror

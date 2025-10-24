@@ -85,6 +85,7 @@
                         <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Publicación</th>
                         <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Cierre</th>
                         <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Estado</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Vacantes</th>
                         <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Acciones</th>
                     </tr>
                 </thead>
@@ -108,6 +109,9 @@
                                         <span class="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs font-semibold">Cancelada</span>
                                         @break
                                 @endswitch
+                            <td class="px-4 py-3 text-center text-sm font-semibold text-gray-800"> {{-- 🆕 --}}
+                                {{ $vacante->vacantes_ocupadas ?? 0 }} / {{ $vacante->cantidad_vacantes ?? 0 }}
+                            </td>
                             </td>
                             <td class="px-4 py-3 text-center flex justify-center gap-3">
                                 <button wire:click="edit({{ $vacante->id }})" class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition">
@@ -175,6 +179,24 @@
                             <input type="date" wire:model="fecha_cierre" class="mt-1 w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
                             @error('fecha_cierre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3"> {{-- 🆕 --}}
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Cantidad total de vacantes</label>
+                            <input type="number" min="1" wire:model="cantidad_vacantes"
+                                class="mt-1 w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            @error('cantidad_vacantes') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        @if($vacante_id)
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Vacantes ocupadas</label>
+                                <input type="number" wire:model="vacantes_ocupadas" min="0"
+                                    max="{{ $cantidad_vacantes }}" readonly
+                                    class="mt-1 w-full border rounded-lg p-2 bg-gray-100 text-gray-600">
+                            </div>
+                        @endif
                     </div>
 
                     <div>
