@@ -10,33 +10,38 @@ use App\Models\FuenteReclutamiento;
 use App\Models\Usuario;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Exports\PostulacionesExport;
 
 class CrudPostulacion extends Component
 {
     use WithPagination;
 
-    // Campos del formulario
-    public $postulacion_id;
-    public $postulante_id;
-    public $vacante_id;
-    public $estado_postulacion_id;
-    public $fuente_id;
-    public $usuario_id;
-    public $fecha_postulacion;
-    public $observaciones;
+    // =======================
+    // 🔹 CAMPOS DEL FORMULARIO
+    // =======================
+    public $postulacion_id, $postulante_id, $vacante_id, $estado_postulacion_id;
+    public $fuente_id, $usuario_id, $fecha_postulacion, $observaciones;
 
-    // Campos de búsqueda (separados)
-    public $filtro_postulante_id;
-    public $filtro_vacante_id;
-    public $filtro_estado_id;
-    public $filtro_fuente_id;
-    public $filtro_usuario_id;
-    public $filtro_fecha;
-
-    public $isModalOpen = false;
-    public $search = '';
+    // =======================
+    // 🔹 FILTROS DE BÚSQUEDA
+    // =======================
+    public $filtro_postulante = ''; // DNI o nombre
+    public $filtro_vacantes = []; // selección múltiple (contiene NOMBRES)
+    public $filtro_estado_id = '';
+    public $filtro_fuente_id = '';
+    public $filtro_usuario_id = '';
+    public $fecha_inicio, $fecha_fin;
     public $filters = [];
+
+    // =======================
+    // 🔹 CONTROL DE INTERFAZ
+    // =======================
+    public $isModalOpen = false;
     public $modoEdicion = false;
+    public $historial = [];
+    public $postulanteSeleccionado = null;
 
     protected $rules = [
         'postulante_id' => 'required|exists:postulantes,id',
@@ -53,9 +58,11 @@ class CrudPostulacion extends Component
         'vacante_id.required' => 'Debe seleccionar una vacante.',
         'estado_postulacion_id.required' => 'Debe seleccionar el estado de la postulación.',
         'fecha_postulacion.required' => 'Debe indicar la fecha de postulación.',
-        'fecha_postulacion.date' => 'La fecha de postulación no es válida.',
     ];
 
+    // =======================
+    // 🔹 MÉTODOS CRUD
+    // =======================
     public function openModal()
     {
         $this->resetCampos();
@@ -76,40 +83,38 @@ class CrudPostulacion extends Component
         $this->modoEdicion = false;
     }
 
-    public function limpiarFiltros()
-    {
-        $this->reset([
-            'search', 'filtro_postulante_id', 'filtro_vacante_id', 'filtro_estado_id',
-            'filtro_fuente_id', 'filtro_usuario_id', 'filtro_fecha', 'filters'
-        ]);
-    }
-
-    public function buscar()
-    {
-        $this->filters = [
-            'search' => $this->search,
-            'postulante_id' => $this->filtro_postulante_id,
-            'vacante_id' => $this->filtro_vacante_id,
-            'estado_postulacion_id' => $this->filtro_estado_id,
-            'fuente_id' => $this->filtro_fuente_id,
-            'usuario_id' => $this->filtro_usuario_id,
-            'fecha_postulacion' => $this->filtro_fecha,
-        ];
-    }
-
     public function guardar()
     {
         $this->validate();
 
-        // 🔹 Verificar si la vacante aún tiene cupos disponibles
-        $vacante = Vacante::findOrFail($this->vacante_id);
-        if ($vacante->vacantes_ocupadas >= $vacante->cantidad_vacantes) {
-            session()->flash('error', 'Esta vacante ya no tiene cupos disponibles.');
-            return;
+        $isNew = is_null($this->postulacion_id);
+
+        // 🔹 Verificar disponibilidad de cupos ANTES de guardar
+        if ($isNew) {
+            $vacante = Vacante::findOrFail($this->vacante_id);
+            
+            if ($vacante->vacantes_ocupadas >= $vacante->cantidad_vacantes) {
+                session()->flash('error', 'No hay cupos disponibles para esta vacante.');
+                return;
+            }
         }
 
-        // Crear o actualizar la postulación
-        $nueva = !$this->postulacion_id;
+        // 🔹 Si es edición y cambió de vacante, verificar cupos en la nueva
+        if (!$isNew) {
+            $postulacionExistente = Postulacion::find($this->postulacion_id);
+            
+            if ($postulacionExistente && $postulacionExistente->vacante_id !== $this->vacante_id) {
+                $vacante = Vacante::findOrFail($this->vacante_id);
+                
+                if ($vacante->vacantes_ocupadas >= $vacante->cantidad_vacantes) {
+                    session()->flash('error', 'No hay cupos disponibles en la nueva vacante.');
+                    return;
+                }
+            }
+        }
+
+        // 🔹 Crear o actualizar la postulación
+        // Los eventos del modelo se encargan de actualizar vacantes_ocupadas
         $postulacion = Postulacion::updateOrCreate(
             ['id' => $this->postulacion_id],
             [
@@ -123,115 +128,213 @@ class CrudPostulacion extends Component
             ]
         );
 
-        session()->flash('message', $this->postulacion_id ? 'Postulación actualizada correctamente.' : 'Postulación registrada correctamente.');
+        // 🔹 Actualizar estado de las vacantes (cerrar si están llenas)
+        $this->actualizarEstadoVacantes($postulacion);
 
+        session()->flash('message', $isNew ? 'Postulación registrada correctamente.' : 'Postulación actualizada correctamente.');
         $this->resetCampos();
         $this->closeModal();
     }
 
+    // 🔹 Método auxiliar para actualizar estados de vacantes
+    private function actualizarEstadoVacantes($postulacion)
+    {
+        // Actualizar estado de la vacante actual
+        $vacante = $postulacion->vacante()->lockForUpdate()->first();
+        
+        if ($vacante) {
+            if ($vacante->vacantes_ocupadas >= $vacante->cantidad_vacantes && $vacante->estado != 2) {
+                $vacante->update(['estado' => 2]); // Cerrada
+            } elseif ($vacante->vacantes_ocupadas < $vacante->cantidad_vacantes && $vacante->estado == 2) {
+                $vacante->update(['estado' => 1]); // Activa
+            }
+        }
+        
+        // Si cambió de vacante, actualizar también la anterior
+        if ($postulacion->wasChanged('vacante_id') && $postulacion->getOriginal('vacante_id')) {
+            $vacanteAnterior = Vacante::lockForUpdate()->find($postulacion->getOriginal('vacante_id'));
+            
+            if ($vacanteAnterior) {
+                if ($vacanteAnterior->vacantes_ocupadas < $vacanteAnterior->cantidad_vacantes && $vacanteAnterior->estado == 2) {
+                    $vacanteAnterior->update(['estado' => 1]); // Activar si tiene cupos
+                }
+            }
+        }
+    }
+
     public function editar($id)
     {
-        $postulacion = Postulacion::findOrFail($id);
-
-        $this->postulacion_id = $postulacion->id;
-        $this->postulante_id = $postulacion->postulante_id;
-        $this->vacante_id = $postulacion->vacante_id;
-        $this->estado_postulacion_id = $postulacion->estado_postulacion_id;
-        $this->fuente_id = $postulacion->fuente_id;
-        $this->usuario_id = $postulacion->usuario_id;
-        $this->fecha_postulacion = $postulacion->fecha_postulacion;
-        $this->observaciones = $postulacion->observaciones;
-
+        $p = Postulacion::findOrFail($id);
+        $this->fill([
+            'postulacion_id' => $p->id,
+            'postulante_id' => $p->postulante_id,
+            'vacante_id' => $p->vacante_id,
+            'estado_postulacion_id' => $p->estado_postulacion_id,
+            'fuente_id' => $p->fuente_id,
+            'usuario_id' => $p->usuario_id,
+            'fecha_postulacion' => $p->fecha_postulacion,
+            'observaciones' => $p->observaciones,
+        ]);
         $this->modoEdicion = true;
         $this->isModalOpen = true;
     }
 
+    // 🔹 Método eliminar simplificado (el evento deleted() del modelo se encarga del decremento)
     public function eliminar($id)
     {
         $postulacion = Postulacion::findOrFail($id);
-
-        // 🔹 Liberar cupo si la vacante aún existe
-        if ($postulacion->vacante) {
-            $vacante = $postulacion->vacante;
-
-            if ($vacante->vacantes_ocupadas > 0) {
-                $vacante->decrement('vacantes_ocupadas');
-            }
-
-            // 🔸 Si estaba cerrada pero aún hay cupos, reabrirla
+        $vacante = $postulacion->vacante;
+        
+        // El evento deleted() en el modelo se encarga de decrementar automáticamente
+        $postulacion->delete();
+        
+        // Actualizar estado de la vacante si es necesario
+        if ($vacante) {
+            $vacante->refresh(); // Refrescar para obtener el nuevo valor de vacantes_ocupadas
+            
             if ($vacante->estado == 2 && $vacante->vacantes_ocupadas < $vacante->cantidad_vacantes) {
-                $vacante->update(['estado' => 1]); // 1 = Activa
+                $vacante->update(['estado' => 1]); // Activar si tiene cupos disponibles
             }
         }
-
-        $postulacion->delete();
+        
         session()->flash('message', 'Postulación eliminada correctamente.');
     }
 
-    public function abrirDocumentos($postulacion_id)
+    // =======================
+    // 🔹 FILTROS Y BÚSQUEDA
+    // =======================
+    public function limpiarFiltros()
     {
-        return redirect()->route('reclutamiento.postulaciones.documentos', ['postulacion' => $postulacion_id]);
+        $this->reset([
+            'filtro_postulante', 'filtro_vacantes', 'filtro_estado_id',
+            'filtro_fuente_id', 'filtro_usuario_id', 'fecha_inicio', 'fecha_fin', 'filters'
+        ]);
+    }
+
+    public function buscar()
+    {
+        $this->filters = [
+            'postulante' => $this->filtro_postulante,
+            'vacantes' => $this->filtro_vacantes,
+            'estado_postulacion_id' => $this->filtro_estado_id,
+            'fuente_id' => $this->filtro_fuente_id,
+            'usuario_id' => $this->filtro_usuario_id,
+            'fecha_inicio' => $this->fecha_inicio,
+            'fecha_fin' => $this->fecha_fin,
+        ];
+    }
+
+    // =======================
+    // 🔹 EXPORTACIONES
+    // =======================
+    public function exportarExcel()
+    {
+        return Excel::download(new PostulacionesExport($this->filters), 'postulaciones.xlsx');
+    }
+
+    public function exportarPDF()
+    {
+        $postulaciones = (new PostulacionesExport($this->filters))->collection();
+        $pdf = Pdf::loadView('reclutamiento.reportes.postulaciones-pdf', [
+            'postulaciones' => $postulaciones,
+        ]);
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'postulaciones.pdf');
+    }
+
+    // =======================
+    // 🔹 HISTORIAL POSTULANTE
+    // =======================
+    public function verHistorial($postulanteId)
+    {
+        $this->postulanteSeleccionado = Postulante::find($postulanteId);
+        $this->historial = Postulacion::with('vacante', 'estadoPostulacion')
+            ->where('postulante_id', $postulanteId)
+            ->orderBy('fecha_postulacion', 'desc')
+            ->get();
+        $this->dispatch('abrirHistorialModal');
+    }
+
+    // =======================
+    // 🔹 CONSULTA Y RENDER
+    // =======================
+    private function consultarPostulaciones()
+    {
+        $query = Postulacion::with(['postulante', 'vacante', 'estadoPostulacion', 'fuente', 'usuarioRegistro']);
+
+        // Filtro por postulante (nombre o DNI)
+        if (!empty($this->filters['postulante'])) {
+            $valor = $this->filters['postulante'];
+            $query->whereHas('postulante', function ($q) use ($valor) {
+                $q->where('nombre', 'like', "%$valor%")
+                  ->orWhere('dni', 'like', "%$valor%");
+            });
+        }
+
+        // Filtro por vacantes (múltiple)
+        if (!empty($this->filters['vacantes'])) {
+            $nombres_cargos_seleccionados = $this->filters['vacantes'];
+            
+            // 1. Obtener los IDs de todas las vacantes que tienen el cargo seleccionado
+            $vacante_ids = Vacante::whereIn('cargo', $nombres_cargos_seleccionados)
+                                  ->pluck('id')
+                                  ->toArray();
+            
+            // 2. Aplicar el filtro a las postulaciones usando los IDs obtenidos
+            if (!empty($vacante_ids)) {
+                $query->whereIn('vacante_id', $vacante_ids);
+            } else {
+                $query->whereRaw('1 = 0'); 
+            }
+        }
+
+        // Otros filtros directos
+        foreach (['estado_postulacion_id', 'fuente_id', 'usuario_id'] as $filtro) {
+            if (!empty($this->filters[$filtro])) {
+                $query->where($filtro, $this->filters[$filtro]);
+            }
+        }
+
+        // Rango de fechas
+        if (!empty($this->filters['fecha_inicio']) && !empty($this->filters['fecha_fin'])) {
+            $query->whereBetween('fecha_postulacion', [$this->filters['fecha_inicio'], $this->filters['fecha_fin']]);
+        }
+
+        return $query;
     }
 
     public function render()
     {
-        $query = Postulacion::with(['postulante', 'vacante', 'estadoPostulacion', 'fuente', 'usuarioRegistro']);
+        $postulaciones = $this->consultarPostulaciones()
+            ->orderByDesc('id')
+            ->paginate(10);
 
-        // Aplicar filtros
-        if (!empty($this->filters)) {
-            if (!empty($this->filters['search'])) {
-                $query->where(function ($q) {
-                    $q->whereHas('postulante', function ($sub) {
-                        $sub->where('nombre', 'like', '%' . $this->filters['search'] . '%');
-                    })->orWhereHas('vacante', function ($sub) {
-                        $sub->where('cargo', 'like', '%' . $this->filters['search'] . '%');
-                    });
-                });
-            }
+        // 🔸 Agrupar vacantes por nombre (para filtros)
+        $vacantesAgrupadas = Vacante::select('id', 'cargo')
+            ->where('estado', 1) // solo activas
+            ->orderBy('cargo')
+            ->get()
+            ->groupBy('cargo');
 
-            if (!empty($this->filters['postulante_id'])) {
-                $query->where('postulante_id', $this->filters['postulante_id']);
-            }
-
-            if (!empty($this->filters['vacante_id'])) {
-                $query->where('vacante_id', $this->filters['vacante_id']);
-            }
-
-            if (!empty($this->filters['estado_postulacion_id'])) {
-                $query->where('estado_postulacion_id', $this->filters['estado_postulacion_id']);
-            }
-
-            if (!empty($this->filters['fuente_id'])) {
-                $query->where('fuente_id', $this->filters['fuente_id']);
-            }
-
-            if (!empty($this->filters['usuario_id'])) {
-                $query->where('usuario_id', $this->filters['usuario_id']);
-            }
-
-            if (!empty($this->filters['fecha_postulacion'])) {
-                $query->whereDate('fecha_postulacion', $this->filters['fecha_postulacion']);
-            }
-        }
-
-        $postulaciones = $query->latest()->paginate(5);
+        // 🔸 Obtener todas las vacantes activas (para formularios)
+        $vacantes = Vacante::where('estado', 1)
+            ->orderBy('cargo')
+            ->get();
 
         return view('livewire.reclutamiento.procesos.crud-postulacion', [
             'postulaciones' => $postulaciones,
-            // 🔹 Solo postulantes activos
-            'postulantes' => Postulante::where('estado', 1)
-                ->orderBy('nombre')
-                ->get(),
-
-            // 🔹 Solo mostrar vacantes activas con cupos disponibles
-            'vacantes' => Vacante::where('estado', 1)
-                ->whereColumn('vacantes_ocupadas', '<', 'cantidad_vacantes')
-                ->orderBy('cargo')
-                ->get(),
-
-            'estados' => EstadoPostulacion::activos()->orderBy('nombre')->paginate(10),
-            'fuentes' => FuenteReclutamiento::activos()->orderBy('nombre')->paginate(10),
-            'usuarios' => Usuario::activos()->orderBy('nombre')->paginate(10),
+            'postulantes' => Postulante::where('estado', 1)->orderBy('nombre')->get(),
+            'vacantesAgrupadas' => $vacantesAgrupadas,
+            'vacantes' => $vacantes,
+            'estados' => EstadoPostulacion::activos()->orderBy('nombre')->get(),
+            'fuentes' => FuenteReclutamiento::activos()->orderBy('nombre')->get(),
+            'usuarios' => Usuario::activos()->orderBy('nombre')->get(),
         ]);
+    }
+
+    public function abrirDocumentos($postulacionId)
+    {
+        return redirect()->route('reclutamiento.postulaciones.documentos', $postulacionId);
     }
 }

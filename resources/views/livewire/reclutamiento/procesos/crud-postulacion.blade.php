@@ -51,43 +51,68 @@
         </button>
     </div>
 
-    {{-- Barra de búsqueda --}}
-    {{-- Filtros de búsqueda avanzados --}}
+    {{-- 🎯 FILTROS DE BÚSQUEDA --}}
     <div class="bg-white p-6 mb-6 rounded-xl shadow border border-gray-200">
-        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            
-            {{-- Buscar --}}
-            <div>
-                <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Buscar Postulación</label>
-                <input type="text" id="search" wire:model.live="search" placeholder="Buscar por postulante o vacante..."
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm" />
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
 
-            {{-- Postulante --}}
+            {{-- 🔹 Postulante (por nombre o DNI) --}}
             <div>
-                <label for="postulante_id" class="block text-sm font-medium text-gray-700 mb-1">Postulante</label>
-                <select id="postulante_id" wire:model="filtro_postulante_id"
+                <label for="postulante" class="block text-sm font-medium text-gray-700 mb-1">Postulante (DNI o nombre)</label>
+                <input type="text" id="postulante" wire:model.defer="filtro_postulante"
+                    placeholder="Ejemplo: 74851236 o Juan Pérez"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                    <option value="">Todos</option>
-                    @foreach($postulantes as $p)
-                        <option value="{{ $p->id }}">{{ $p->nombre }} {{ $p->apellido }}</option>
-                    @endforeach
-                </select>
             </div>
 
-            {{-- Vacante --}}
-            <div>
-                <label for="vacante_id" class="block text-sm font-medium text-gray-700 mb-1">Vacante</label>
-                <select id="vacante_id" wire:model="filtro_vacante_id""
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                    <option value="">Todas</option>
-                    @foreach($vacantes as $v)
-                        <option value="{{ $v->id }}">{{ $v->cargo }}</option>
+            {{-- 🔹 Vacantes (Selección múltiple mejorada) --}}
+            <div x-data="{ open: false, selectedCount: 0 }" x-init="$watch('filtro_vacantes', value => selectedCount = value.length)">
+                <label for="vacantes" class="block text-sm font-medium text-gray-700 mb-1">Vacantes</label>
+
+                {{-- Botón Desplegable --}}
+                <button @click="open = !open" type="button"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white text-gray-700
+                        focus:ring-indigo-500 focus:border-indigo-500 flex justify-between items-center transition ease-in-out duration-150">
+                    <span class="truncate">
+                        <template x-if="selectedCount === 0">Seleccionar vacantes</template>
+                        <template x-if="selectedCount === 1" x-text="'1 vacante seleccionada'"></template>
+                        <template x-if="selectedCount > 1" x-text="selectedCount + ' vacantes seleccionadas'"></template>
+                    </span>
+                    <svg class="h-5 w-5 ml-2 -mr-1" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+
+                {{-- Contenido Desplegable --}}
+                <div x-show="open" @click.outside="open = false"
+                    class="absolute z-10 mt-1 w-64 bg-white rounded-lg shadow-xl border border-gray-200 overflow-y-auto"
+                    style="max-height: 200px; display: none;"
+                    >
+                    
+                    {{-- Opción para deseleccionar todo --}}
+                    <div class="p-2 border-b border-gray-100">
+                        <label class="flex items-center space-x-2 text-sm text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                            <input type="checkbox"
+                                @click="$wire.set('filtro_vacantes', [])"
+                                :checked="$wire.get('filtro_vacantes').length === 0"
+                                class="rounded text-indigo-600 focus:ring-indigo-500" />
+                            <span>Limpiar selección</span>
+                        </label>
+                    </div>
+
+                    {{-- Opciones de Vacantes --}}
+                    @foreach($vacantesAgrupadas as $nombre => $grupo)
+                        <div class="p-2 hover:bg-gray-50">
+                            <label class="flex items-center space-x-2 text-sm text-gray-700 cursor-pointer">
+                                {{-- Usamos wire:model.live para actualizar la propiedad en cada click --}}
+                                <input type="checkbox" value="{{ $nombre }}" wire:model.live="filtro_vacantes"
+                                    class="rounded text-indigo-600 focus:ring-indigo-500 border-gray-300" />
+                                <span>{{ $nombre }} ({{ count($grupo) }} aperturas)</span>
+                            </label>
+                        </div>
                     @endforeach
-                </select>
+                </div>
             </div>
 
-            {{--  de Postulación --}}
+            {{-- 🔹 Estado --}}
             <div>
                 <label for="estado_postulacion_id" class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
                 <select id="estado_postulacion_id" wire:model="filtro_estado_id"
@@ -99,10 +124,10 @@
                 </select>
             </div>
 
-            {{-- Fuente --}}
+            {{-- 🔹 Fuente --}}
             <div>
                 <label for="fuente_id" class="block text-sm font-medium text-gray-700 mb-1">Fuente</label>
-                <select id="fuente_id" wire:model="filtro_fuente_id""
+                <select id="fuente_id" wire:model="filtro_fuente_id"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
                     <option value="">Todas</option>
                     @foreach($fuentes as $f)
@@ -111,10 +136,10 @@
                 </select>
             </div>
 
-            {{-- Responsable --}}
+            {{-- 🔹 Responsable --}}
             <div>
                 <label for="usuario_id" class="block text-sm font-medium text-gray-700 mb-1">Responsable</label>
-                <select id="usuario_id" wire:model="filtro_usuario_id""
+                <select id="usuario_id" wire:model="filtro_usuario_id"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
                     <option value="">Todos</option>
                     @foreach($usuarios as $u)
@@ -123,25 +148,47 @@
                 </select>
             </div>
 
-            {{-- Fecha de postulación --}}
+            {{-- 🔹 Rango de fechas --}}
             <div>
-                <label for="fecha_postulacion" class="block text-sm font-medium text-gray-700 mb-1">Fecha de Postulación</label>
-                <input type="date" id="fecha_postulacion" wire:model="filtro_fecha""
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Rango de fechas</label>
+                <div class="flex space-x-2">
+                    <input type="date" wire:model="fecha_inicio"
+                        class="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                    <input type="date" wire:model="fecha_fin"
+                        class="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                </div>
             </div>
         </div>
 
-        {{-- Botones --}}
-    <div class="flex justify-end mt-4 space-x-3">
-        <button wire:click="buscar"
-            class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium transition">
-            Buscar
-        </button>
-        <button wire:click="limpiarFiltros"
-            class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg hover:bg-gray-200 text-sm font-medium transition">
-            Limpiar filtros
-        </button>
+        {{-- 🔘 Botones de acción --}}
+        <div class="flex justify-end mt-6 space-x-3">
+            <button wire:click="buscar"
+                class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition">
+                Buscar
+            </button>
+            <button wire:click="limpiarFiltros"
+                class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition">
+                Limpiar filtros
+            </button>
+        </div>
     </div>
+
+    {{-- 📦 Script Choices.js para vacantes --}}
+    @push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+    <script>
+        document.addEventListener('livewire:navigated', () => {
+            new Choices('#vacantes', {
+                removeItemButton: true,
+                searchEnabled: true,
+                placeholderValue: 'Selecciona una o varias vacantes',
+                noResultsText: 'No se encontraron vacantes',
+            });
+        });
+    </script>
+    @endpush
+
 
 
     {{-- Notificación --}}
@@ -158,6 +205,20 @@
             </div>
         </div>
     @endif
+
+
+    <div class="flex justify-end space-x-3 mb-4">
+        <button wire:click="exportarExcel"
+            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+            📗 Exportar Excel
+        </button>
+
+        <button wire:click="exportarPDF"
+            class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+            📕 Exportar PDF
+        </button>
+    </div>
+
 
     {{-- Tabla principal --}}
     <div class="bg-white rounded-2xl shadow-lg p-6">
@@ -357,10 +418,11 @@
                             class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
                             Cancelar
                         </button>
-                        <button type="submit"
+                    <button type="submit"
+                            wire:loading.attr="disabled"
                             class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow">
-                            Guardar
-                        </button>
+                        Guardar
+                    </button>
                     </div>
                 </form>
             </div>
