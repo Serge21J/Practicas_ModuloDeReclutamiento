@@ -218,7 +218,10 @@ class CrudPostulacion extends Component
 
         return view('livewire.reclutamiento.procesos.crud-postulacion', [
             'postulaciones' => $postulaciones,
-            'postulantes' => Postulante::paginate(10),
+            // 🔹 Solo postulantes activos
+            'postulantes' => Postulante::where('estado', 1)
+                ->orderBy('nombre')
+                ->get(),
 
             // 🔹 Solo mostrar vacantes activas con cupos disponibles
             'vacantes' => Vacante::where('estado', 1)

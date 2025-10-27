@@ -99,6 +99,7 @@
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Teléfono</th>
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Dirección</th>
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Nacimiento</th>
+                        <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Estado</th>
                         <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Acciones</th>
                     </tr>
                 </thead>
@@ -115,6 +116,19 @@
                             <td class="px-6 py-3 text-sm text-gray-700">
                                 {{ \Carbon\Carbon::parse($postulante->fecha_nacimiento)->format('d/m/Y') }}
                             </td>
+                            {{-- 🟢 Estado --}}
+                            <td class="px-6 py-3 text-center">
+                                @if($postulante->estado == 1)
+                                    <span class="px-2 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">
+                                        Activo
+                                    </span>
+                                @else
+                                    <span class="px-2 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">
+                                        Inactivo
+                                    </span>
+                                @endif
+                            </td>
+                            {{-- Acciones --}}
                             <td class="px-6 py-3 text-center flex justify-center gap-3">
                                 <button wire:click="edit({{ $postulante->id }})"
                                     class="p-2 rounded-lg text-indigo-600 hover:bg-indigo-50 transition">
@@ -209,6 +223,14 @@
                         @error('fecha_nacimiento') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
 
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Estado</label>
+                        <select wire:model="estado"
+                            class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="1">Activo</option>
+                            <option value="0">Inactivo</option>
+                        </select>
+                    </div>
                     <div class="flex justify-end md:col-span-2 gap-3 pt-4 border-t mt-2">
                         <button type="button" wire:click="closeModal"
                             class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
