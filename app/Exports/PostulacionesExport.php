@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Postulacion;
+use App\Models\Vacante;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -18,37 +19,58 @@ class PostulacionesExport implements FromCollection, WithHeadings, WithMapping
 
     public function collection()
     {
-        $query = Postulacion::with(['postulante', 'vacante', 'estadoPostulacion', 'fuente']);
+        $query = Postulacion::with(['postulante', 'vacante', 'estadoPostulacion', 'fuente', 'usuarioRegistro']);
 
-        if (!empty($this->filtros['vacante_id'])) {
-            $query->where('vacante_id', $this->filtros['vacante_id']);
+        // 🔹 Filtro por postulante (nombre o DNI)
+        if (!empty($this->filtros['postulante'])) {
+            $valor = $this->filtros['postulante'];
+            $query->whereHas('postulante', function ($q) use ($valor) {
+                $q->where('nombre', 'like', "%$valor%")
+                  ->orWhere('dni', 'like', "%$valor%");
+            });
         }
 
-        if (!empty($this->filtros['estado_postulacion_id'])) {
-            $query->where('estado_postulacion_id', $this->filtros['estado_postulacion_id']);
+        // 🔹 Filtro por vacantes (múltiple)
+        if (!empty($this->filtros['vacantes'])) {
+            $nombresCargos = $this->filtros['vacantes'];
+            $vacanteIds = Vacante::whereIn('cargo', $nombresCargos)->pluck('id')->toArray();
+
+            if (!empty($vacanteIds)) {
+                $query->whereIn('vacante_id', $vacanteIds);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
         }
 
-        if (!empty($this->filtros['fuente_id'])) {
-            $query->where('fuente_id', $this->filtros['fuente_id']);
+        // 🔹 Filtros simples
+        foreach (['estado_postulacion_id', 'fuente_id', 'usuario_id'] as $campo) {
+            if (!empty($this->filtros[$campo])) {
+                $query->where($campo, $this->filtros[$campo]);
+            }
         }
 
+        // 🔹 Rango de fechas
         if (!empty($this->filtros['fecha_inicio']) && !empty($this->filtros['fecha_fin'])) {
-            $query->whereBetween('fecha_postulacion', [$this->filtros['fecha_inicio'], $this->filtros['fecha_fin']]);
+            $query->whereBetween('fecha_postulacion', [
+                $this->filtros['fecha_inicio'],
+                $this->filtros['fecha_fin'],
+            ]);
         }
 
         return $query->orderBy('fecha_postulacion', 'desc')->get();
     }
 
-    public function map($postulacion): array
+    public function map($p): array
     {
         return [
-            $postulacion->id,
-            $postulacion->postulante->nombre ?? '—',
-            $postulacion->vacante->cargo ?? '—',
-            $postulacion->estadoPostulacion->nombre ?? '—',
-            $postulacion->fuente->nombre ?? '—',
-            $postulacion->fecha_postulacion,
-            $postulacion->observaciones,
+            $p->id,
+            $p->postulante->nombre ?? '—',
+            $p->vacante->cargo ?? '—',
+            $p->estadoPostulacion->nombre ?? '—',
+            $p->fuente->nombre ?? '—',
+            optional($p->usuarioRegistro)->nombre ?? '—',
+            $p->fecha_postulacion,
+            $p->observaciones,
         ];
     }
 
@@ -60,6 +82,7 @@ class PostulacionesExport implements FromCollection, WithHeadings, WithMapping
             'Vacante',
             'Estado',
             'Fuente',
+            'Responsable',
             'Fecha Postulación',
             'Observaciones',
         ];

@@ -13,6 +13,7 @@ use Livewire\WithPagination;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\PostulacionesExport;
+use Illuminate\Support\Facades\File;
 
 class CrudPostulacion extends Component
 {
@@ -232,12 +233,16 @@ class CrudPostulacion extends Component
         return Excel::download(new PostulacionesExport($this->filters), 'postulaciones.xlsx');
     }
 
+
     public function exportarPDF()
     {
         $postulaciones = (new PostulacionesExport($this->filters))->collection();
-        $pdf = Pdf::loadView('reclutamiento.reportes.postulaciones-pdf', [
-            'postulaciones' => $postulaciones,
-        ]);
+
+        $html = File::get(resource_path('views/reclutamiento/reportes/postulaciones-pdf.blade.php'));
+        $html = view()->make('reclutamiento.reportes.postulaciones-pdf', compact('postulaciones'))->render();
+
+        $pdf = Pdf::loadHTML($html);
+
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
         }, 'postulaciones.pdf');
