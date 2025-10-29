@@ -116,7 +116,7 @@
                             <td class="px-6 py-3 text-sm text-gray-700">
                                 {{ \Carbon\Carbon::parse($postulante->fecha_nacimiento)->format('d/m/Y') }}
                             </td>
-                            {{-- 🟢 Estado --}}
+                            {{-- Estado --}}
                             <td class="px-6 py-3 text-center">
                                 @if($postulante->estado == 1)
                                     <span class="px-2 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">

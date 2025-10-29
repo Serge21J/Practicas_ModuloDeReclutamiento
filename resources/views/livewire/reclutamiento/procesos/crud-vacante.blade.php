@@ -60,7 +60,6 @@
         </div>
     </div>
 
-    {{-- Mensaje de éxito --}}
     @if (session()->has('message'))
         <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg shadow-sm flex items-center gap-2">
             <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -181,7 +180,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3"> {{-- 🆕 --}}
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Cantidad total de vacantes</label>
                             <input type="number" min="1" wire:model="cantidad_vacantes"

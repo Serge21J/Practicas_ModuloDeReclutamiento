@@ -21,24 +21,20 @@ class Postulacion extends Model
 
     protected static function booted()
     {
-        // ✅ Al crear una postulación (solo si se crea directamente, no duplicar)
         static::created(function ($postulacion) {
-            // Verifica que la vacante exista y que no se haya contado ya
             if ($postulacion->vacante && !$postulacion->wasRecentlyCreatedHandled) {
                 $postulacion->vacante->increment('vacantes_ocupadas');
-                // Marcamos como ya manejado para evitar doble incremento
                 $postulacion->wasRecentlyCreatedHandled = true;
             }
         });
 
-        // ✅ Al eliminar una postulación
         static::deleted(function ($postulacion) {
             if ($postulacion->vacante) {
                 $postulacion->vacante->decrement('vacantes_ocupadas');
             }
         });
 
-        // ✅ Al actualizar (si cambia de vacante)
+        // Cambio en la vacante asignada
         static::updating(function ($postulacion) {
             if ($postulacion->isDirty('vacante_id')) {
                 $oldVacanteId = $postulacion->getOriginal('vacante_id');
@@ -57,9 +53,6 @@ class Postulacion extends Model
         });
     }
 
-    // =============================================
-    // 🔗 RELACIONES
-    // =============================================
     public function postulante()
     {
         return $this->belongsTo(Postulante::class);

@@ -1,6 +1,6 @@
 <div class="text-gray-900">
 
-    {{-- 📍 Breadcrumb --}}
+    {{-- Breadcrumb --}}
     <nav class="flex mb-6" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
             <li class="inline-flex items-center">
@@ -34,14 +34,15 @@
         </ol>
     </nav>
 
-    {{-- 🧾 Encabezado --}}
+    {{-- Encabezado --}}
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-3xl font-extrabold leading-none text-gray-900">
             EVALUACIONES DE POSTULACIÓN
         </h1>
 
         <div class="flex items-center gap-3 mb-4">
-            {{-- 🔙 Botón de regreso --}}
+
+            {{-- Botón de regreso --}}
             <a href="{{ route('reclutamiento.postulaciones.index') }}"
                 class="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl shadow transition-all">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -51,7 +52,7 @@
                 </svg>
             </a>
 
-            {{-- ➕ Nueva Evaluación --}}
+            {{-- Nueva Evaluación --}}
             <button wire:click="create"
                 class="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl shadow transition-all">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -64,7 +65,7 @@
         </div>
     </div>
 
-    {{-- 💬 Notificaciones --}}
+    {{-- Notificaciones --}}
     @if (session()->has('message'))
         <div
             class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg shadow-sm flex items-center gap-2">
@@ -78,7 +79,7 @@
         </div>
     @endif
 
-    {{-- 📊 Tabla --}}
+    {{-- Tabla --}}
     <div class="bg-white rounded-2xl shadow-lg p-6">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
@@ -134,12 +135,12 @@
         </div>
     </div>
 
-    {{-- 📄 Paginación --}}
+    {{-- Paginación --}}
     <div class="mt-4">
         {{ $evaluaciones->links() }}
     </div>
 
-    {{-- 🪟 Modal --}}
+    {{-- Modal --}}
     @if ($modalOpen)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 bg-opacity-50">
             <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 relative">

@@ -58,7 +58,7 @@ class FormEntrevista extends Component
         $this->modalOpen = true;
     }
 
-    // Guardar (crear o actualizar)
+    // Guardar 
     public function save()
     {
         $this->validate();

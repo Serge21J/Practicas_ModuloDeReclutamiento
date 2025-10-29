@@ -44,7 +44,7 @@ class FormObservacion extends Component
         $this->comentario = '';
     }
 
-    // ➕ Crear nueva observación
+    // Crear nueva observación
     public function create()
     {
         $this->resetForm();

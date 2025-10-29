@@ -102,7 +102,7 @@ class CrudUsuario extends Component
         $this->resetFields();
     }
 
-    // === EDITAR ===
+    // Editar
     public function edit($id)
     {
         $usuario = Usuario::findOrFail($id);

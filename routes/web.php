@@ -24,6 +24,7 @@ use App\Livewire\Reclutamiento\Detalle\FormDocumento;
 use App\Livewire\Reclutamiento\Detalle\FormEntrevista;
 use App\Livewire\Reclutamiento\Detalle\FormEvaluacion;
 use App\Livewire\Reclutamiento\Detalle\FormObservacion;
+use App\Http\Controllers\Reclutamiento\ReporteController;
 
 use App\Models\DocumentoPostulante;
 use Illuminate\Support\Facades\Storage;
@@ -92,6 +93,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/users/permisos',FormularioPermisos::class)->name('users.permisos');
     Route::get('/users/roles',FormularioRoles::class)->name('users.roles');
 
+
+
+
+
+
 // --- MÓDULO DE RECLUTAMIENTO ---
 
 // GESTIÓN DE USUARIOS DEL SISTEMA
@@ -99,9 +105,7 @@ Route::get('/reclutamiento/usuarios', CrudUsuario::class)
     ->name('reclutamiento.usuarios')
     ->middleware(['auth']);
 
-// ------------------------
 // CATÁLOGOS BASE
-// ------------------------
 Route::prefix('reclutamiento/catalogos')->name('reclutamiento.catalogos.')->group(function () {
 
     Route::get('/estados', CrudEstadoPostulacion::class)
@@ -117,9 +121,7 @@ Route::prefix('reclutamiento/catalogos')->name('reclutamiento.catalogos.')->grou
         ->middleware(['auth']);
 });
 
-// ------------------------
 // PROCESOS PRINCIPALES
-// ------------------------
 Route::prefix('reclutamiento')->name('reclutamiento.')->group(function () {
 
     Route::get('/vacantes', CrudVacante::class)
@@ -137,11 +139,14 @@ Route::prefix('reclutamiento')->name('reclutamiento.')->group(function () {
     Route::get('/postulaciones/{postulacion}', CrudPostulacion::class)
         ->name('postulaciones.show')
         ->can('reclutamiento.postulaciones.show');
+
+    Route::get('/postulantes/{postulante}/historial', 
+        [ReporteController::class, 'historialPostulante'])
+        ->name('postulantes.historial')
+        ->middleware(['auth']);
 });
 
-// ------------------------
 // DETALLES DE POSTULACIÓN (Submódulos)
-// ------------------------
 Route::prefix('reclutamiento/postulaciones')->name('reclutamiento.postulaciones.')->group(function () {
 
     Route::get('/{postulacion}/documentos', FormDocumento::class)
@@ -160,9 +165,8 @@ Route::prefix('reclutamiento/postulaciones')->name('reclutamiento.postulaciones.
         ->name('observaciones')
         ->middleware(['auth']);
 }); 
-// ------------------------
+
 // DESCARGA SEGURA DE DOCUMENTOS
-// ------------------------
 Route::get('/reclutamiento/documentos/{id}/descargar', function ($id) {
     $documento = DocumentoPostulante::findOrFail($id);
 

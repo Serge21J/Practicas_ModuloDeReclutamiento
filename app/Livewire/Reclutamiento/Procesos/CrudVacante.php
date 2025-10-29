@@ -88,8 +88,8 @@ class CrudVacante extends Component
         $this->fecha_publicacion = $vacante->fecha_publicacion;
         $this->fecha_cierre = $vacante->fecha_cierre;
         $this->estado = $vacante->estado;
-        $this->cantidad_vacantes = $vacante->cantidad_vacantes; // 🆕 Campo real
-        $this->vacantes_ocupadas = $vacante->vacantes_ocupadas; // 🆕 Campo real
+        $this->cantidad_vacantes = $vacante->cantidad_vacantes;
+        $this->vacantes_ocupadas = $vacante->vacantes_ocupadas;
 
         $this->isModalOpen = true;
     }
@@ -108,9 +108,9 @@ class CrudVacante extends Component
                 'fecha_publicacion' => $this->fecha_publicacion,
                 'fecha_cierre' => $this->fecha_cierre,
                 'estado' => $this->estado,
-                'cantidad_vacantes' => $this->cantidad_vacantes, // 🆕
+                'cantidad_vacantes' => $this->cantidad_vacantes,
                 // si es nuevo, inicia en 0
-                'vacantes_ocupadas' => $this->vacante_id ? $this->vacantes_ocupadas : 0, // 🆕
+                'vacantes_ocupadas' => $this->vacante_id ? $this->vacantes_ocupadas : 0,
             ]
         );
 

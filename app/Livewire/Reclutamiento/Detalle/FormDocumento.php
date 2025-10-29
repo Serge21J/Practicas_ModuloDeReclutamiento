@@ -133,7 +133,6 @@ class FormDocumento extends Component
         return redirect()->route('reclutamiento.documentos.descargar', $id);
     }
 
-    // Boton para volver a la lista de postulaciones
     public function volver()
     {
         return redirect()->route('reclutamiento.postulaciones.index');
@@ -148,7 +147,6 @@ class FormDocumento extends Component
                 ->paginate(5)
             : collect();
 
-        // 🔹 Solo tipos activos
         $tiposDocumento = TipoDocumentoPostulante::activos()
             ->orderBy('nombre')
             ->get();

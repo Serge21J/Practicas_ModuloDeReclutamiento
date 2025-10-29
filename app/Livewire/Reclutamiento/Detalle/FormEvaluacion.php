@@ -13,7 +13,6 @@ class FormEvaluacion extends Component
     use WithPagination;
     protected string $paginationTheme = 'tailwind';
 
-    // 🧠 Propiedades del formulario
     public $postulacion;
     public $evaluacion_id;
     public $usuario_id;
@@ -23,7 +22,6 @@ class FormEvaluacion extends Component
     public $comentarios;
     public $modalOpen = false;
 
-    // 🧾 Validaciones
     protected $rules = [
         'usuario_id' => 'required|exists:usuarios,id',
         'fecha' => 'required|date',
@@ -39,13 +37,11 @@ class FormEvaluacion extends Component
         'puntaje.required' => 'Debe asignar un puntaje.',
     ];
 
-    // 🧩 Se monta el componente con la postulación
     public function mount(Postulacion $postulacion)
     {
         $this->postulacion = $postulacion;
     }
 
-    // 🧼 Limpiar formulario
     public function resetForm()
     {
         $this->evaluacion_id = null;
@@ -56,7 +52,6 @@ class FormEvaluacion extends Component
         $this->comentarios = '';
     }
 
-    // ➕ Crear nueva evaluación
     public function create()
     {
         $this->resetForm();
@@ -64,7 +59,7 @@ class FormEvaluacion extends Component
         $this->modalOpen = true;
     }
 
-    // 💾 Guardar (crear o actualizar)
+    // Guardar
     public function save()
     {
         $this->validate();
@@ -86,7 +81,7 @@ class FormEvaluacion extends Component
         session()->flash('message', 'Evaluación guardada correctamente.');
     }
 
-    // ✏️ Editar evaluación existente
+    // Editar
     public function edit($id)
     {
         $evaluacion = EvaluacionPostulante::where('postulacion_id', $this->postulacion->id)->findOrFail($id);
@@ -100,7 +95,7 @@ class FormEvaluacion extends Component
         $this->modalOpen = true;
     }
 
-    // 🗑️ Eliminar evaluación
+    // Eliminar
     public function delete($id)
     {
         EvaluacionPostulante::where('postulacion_id', $this->postulacion->id)->findOrFail($id)->delete();
@@ -108,7 +103,6 @@ class FormEvaluacion extends Component
         session()->flash('message', 'Evaluación eliminada correctamente.');
     }
 
-    // 🖥️ Renderizar vista
     public function render()
     {
         return view('livewire.reclutamiento.detalle.form-evaluacion', [

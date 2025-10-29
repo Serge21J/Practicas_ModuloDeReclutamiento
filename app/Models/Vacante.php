@@ -16,11 +16,10 @@ class Vacante extends Model
         'fecha_publicacion',
         'fecha_cierre',
         'estado',
-        'cantidad_vacantes',   // ✅ Agregar
-        'vacantes_ocupadas',   // ✅ Agregar
+        'cantidad_vacantes',
+        'vacantes_ocupadas',
     ];
 
-    // 🔍 Scope: Vacantes disponibles (no llenas)
     public function scopeDisponibles($query)
     {
         return $query
@@ -28,13 +27,11 @@ class Vacante extends Model
             ->whereColumn('vacantes_ocupadas', '<', 'cantidad_vacantes');
     }
 
-    // 🔍 Scope: Solo activas
     public function scopeActivos($query)
     {
         return $query->where('estado', 1);
     }
 
-    // 🤝 Relación con Postulaciones
     public function postulaciones()
     {
         return $this->hasMany(Postulacion::class);
