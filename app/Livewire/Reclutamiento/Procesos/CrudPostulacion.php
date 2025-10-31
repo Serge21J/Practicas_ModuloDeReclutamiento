@@ -39,8 +39,8 @@ class CrudPostulacion extends Component
         'postulante_id' => 'required|exists:postulantes,id',
         'vacante_id' => 'required|exists:vacantes,id',
         'estado_postulacion_id' => 'required|exists:estado_postulacions,id',
-        'fuente_id' => 'nullable|exists:fuentes_reclutamiento,id',
-        'usuario_id' => 'nullable|exists:usuarios,id',
+        'fuente_id' => 'required|exists:fuentes_reclutamiento,id',
+        'usuario_id' => 'required|exists:usuarios,id',
         'fecha_postulacion' => 'required|date',
         'observaciones' => 'nullable|string|max:500',
     ];
@@ -49,6 +49,8 @@ class CrudPostulacion extends Component
         'postulante_id.required' => 'Debe seleccionar un postulante.',
         'vacante_id.required' => 'Debe seleccionar una vacante.',
         'estado_postulacion_id.required' => 'Debe seleccionar el estado de la postulación.',
+        'fuente_id.required' => 'Debe seleccionar la fuente de reclutamiento.',
+        'usuario_id.required' => 'Debe seleccionar el usuario que registra la postulación.',
         'fecha_postulacion.required' => 'Debe indicar la fecha de postulación.',
     ];
 

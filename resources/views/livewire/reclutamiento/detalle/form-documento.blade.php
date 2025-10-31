@@ -42,14 +42,14 @@
 
         <div class="flex gap-3">
             <button wire:click="volver"
-                class="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl shadow transition-all">
+                class="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow transition-all">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
                     </svg>
             </button>
 
             <button wire:click="openModal"
-                class="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl shadow transition-all">
+                class="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow transition-all">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="w-6 h-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -109,7 +109,7 @@
                                 @if(Str::endsWith($doc->archivo, '.pdf'))
                                     <a href="{{ Storage::url($doc->archivo) }}" target="_blank"
                                         class="text-blue-600 hover:underline text-sm font-medium">
-                                        <button class="p-2 rounded-lg text-blue-600 hover:bg-blue-50 transition">
+                                        <button class="p-2 rounded-lg text-blue-700 hover:bg-indigo-700 transition">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
@@ -136,13 +136,53 @@
                                             d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                     </svg>
                                 </button>
-                                <button wire:click="eliminar({{ $doc->id }})"
-                                    class="p-2 rounded-lg text-red-600 hover:bg-red-50 transition">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
+                                <!-- Botón Eliminar -->
+                                <div x-data="{ showModal: false }" class="inline-block">
+                                    <button 
+                                        @click="showModal = true"
+                                        class="p-2 rounded-lg text-red-600 hover:bg-red-50 transition"
+                                        title="Eliminar registro">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+
+                                    <div 
+                                        x-show="showModal" 
+                                        x-transition.opacity 
+                                        x-cloak
+                                        @keydown.escape.window="showModal = false"
+                                        class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                                        
+                                        <div 
+                                            @click.away="showModal = false"
+                                            class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-sm text-center">
+                                            
+                                            <h2 class="text-lg font-semibold text-gray-800 dark:text-white mb-3">
+                                                Confirmar eliminación
+                                            </h2>
+                                            <p class="text-gray-500 dark:text-gray-300 mb-6">
+                                                ¿Estás seguro de que deseas eliminar este registro?
+                                            </p>
+
+                                            <!-- Botones -->
+                                            <div class="flex justify-center gap-4">
+                                                <button 
+                                                    @click="showModal = false"
+                                                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300">
+                                                    Cancelar
+                                                </button>
+                                                <button 
+                                                    wire:click="eliminar({{ $doc->id }})"
+                                                    @click="showModal = false"
+                                                    class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700">
+                                                    Sí, eliminar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                     @empty
