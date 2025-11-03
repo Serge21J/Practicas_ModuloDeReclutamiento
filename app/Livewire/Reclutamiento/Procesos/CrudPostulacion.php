@@ -213,7 +213,8 @@ class CrudPostulacion extends Component
         $html = File::get(resource_path('views/reclutamiento/reportes/postulaciones-pdf.blade.php'));
         $html = view()->make('reclutamiento.reportes.postulaciones-pdf', compact('postulaciones'))->render();
 
-        $pdf = Pdf::loadHTML($html);
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)
+            ->setPaper('a4', 'landscape');
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();

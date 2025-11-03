@@ -59,7 +59,7 @@
             <div>
                 <label for="postulante" class="block text-sm font-medium text-gray-700 mb-1">Postulante (DNI o nombre)</label>
                 <input type="text" id="postulante" wire:model.defer="filtro_postulante"
-                    placeholder="Ejemplo: 74851236 o Juan Pérez"
+                    placeholder="Buscar por DNI o nombre"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
             </div>
 
@@ -247,7 +247,8 @@
                             <td class="px-6 py-3 text-center flex justify-center gap-3">
 
                                 <button wire:click="editar({{ $p->id }})"
-                                    class="p-2 rounded-lg text-indigo-600 hover:bg-indigo-50 transition">
+                                    class="p-2 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"
+                                    title="Editar registro">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
