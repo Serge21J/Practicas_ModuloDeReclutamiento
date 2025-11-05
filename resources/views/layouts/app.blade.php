@@ -418,6 +418,19 @@
                             {{-- ===================== --}}
                                 {{-- CATÁLOGOS --}}
                             {{-- ===================== --}}
+
+
+
+                            {{-- ===================== --}}
+                                {{-- SUB ELEMENTOS EN POSTULACIONES --}}
+                            {{-- ===================== --}}
+
+                            {{-- ver_observaciones --}}
+                            {{-- ver_evaluaciones --}}
+                            {{-- ver_entrevistas --}}
+                            {{-- ver_documentos_postulante --}}
+
+
                             @if(
                                 auth()->user()->can('ver_estados_postulacion') ||
                                 auth()->user()->can('ver_tipos_documentos') ||
