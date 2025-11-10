@@ -7,14 +7,22 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Validation\Rule;
 
+// AGREGADOS PARA IMPORTAR EXCEL
+use Livewire\WithFileUploads;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\PostulantesImport;
+
 class CrudPostulante extends Component
 {
-    use WithPagination;
+    use WithPagination, WithFileUploads;
 
     public $postulante_id;
     public $nombre, $apellido, $dni, $email, $telefono, $direccion, $fecha_nacimiento, $estado = 1;
     public $search = '';
     public $isModalOpen = false;
+
+    // Campo para importar Excel
+    public $archivoExcel;
 
     protected $paginationTheme = 'tailwind';
 
@@ -48,7 +56,17 @@ class CrudPostulante extends Component
 
     private function resetFields()
     {
-        $this->reset(['postulante_id', 'nombre', 'apellido', 'dni', 'email', 'telefono', 'direccion', 'fecha_nacimiento', 'estado']);
+        $this->reset([
+            'postulante_id',
+            'nombre',
+            'apellido',
+            'dni',
+            'email',
+            'telefono',
+            'direccion',
+            'fecha_nacimiento',
+            'estado',
+        ]);
         $this->resetErrorBag();
     }
 
@@ -110,7 +128,9 @@ class CrudPostulante extends Component
             ]
         );
 
-        session()->flash('message', $this->postulante_id ? ' Postulante actualizado correctamente.' : ' Postulante creado exitosamente.');
+        session()->flash('message', $this->postulante_id
+            ? ' Postulante actualizado correctamente.'
+            : ' Postulante creado exitosamente.');
 
         $this->closeModal();
         $this->resetFields();
@@ -142,4 +162,53 @@ class CrudPostulante extends Component
 
         session()->flash('message', ' Postulante eliminado correctamente.');
     }
+
+    // Importar Excel
+    protected $rulesExcel = [
+        'archivoExcel' => 'required|mimes:xlsx,csv',
+    ];
+
+    public $importErrors = [];
+    public $showImportModal = false;
+
+    public function openImportModal()
+    {
+        $this->reset(['archivoExcel', 'importErrors']);
+        $this->showImportModal = true;
+    }
+
+    public function closeImportModal()
+    {
+        $this->reset(['archivoExcel', 'importErrors']);
+        $this->showImportModal = false;
+    }
+
+    public function importarExcel()
+    {
+        $this->validate([
+            'archivoExcel' => 'required|mimes:xlsx,xls,csv',
+        ]);
+
+        $import = new PostulantesImport();
+        Excel::import($import, $this->archivoExcel->getRealPath());
+
+        if (method_exists($import, 'failures') && $import->failures()->isNotEmpty()) {
+            $this->importErrors = $import->failures()->map(function ($failure) {
+                return [
+                    'row' => $failure->row(),
+                    'attribute' => $failure->attribute(),
+                    'errors' => $failure->errors(),
+                ];
+            })->toArray();
+
+            session()->flash('error', 'Algunos registros no se importaron. Revisa los errores.');
+        } else {
+            $this->importErrors = [];
+            session()->flash('message', 'Importación completada correctamente.');
+            $this->closeImportModal();
+        }
+
+        $this->reset('archivoExcel');
+    }
+
 }

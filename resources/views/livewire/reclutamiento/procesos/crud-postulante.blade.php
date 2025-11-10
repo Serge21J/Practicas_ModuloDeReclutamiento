@@ -49,15 +49,23 @@
             GESTIÓN DE POSTULANTES
         </h1>
 
-        <button wire:click="openModal"
-            class="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                    stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                </svg>
-            Nuevo Postulante
-        </button>
+        <div class = "flex items-center gap-3 mb-4">
+            <button wire:click="openModal"
+                class="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                Nuevo Postulante
+            </button>
+
+            {{-- Botón importación --}}
+            <button wire:click="openImportModal"
+                class="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl shadow transition-all">
+                Importar Excel
+            </button>
+        </div>
     </div>
 
     {{-- Barra de búsqueda --}}
@@ -285,6 +293,84 @@
                 </form>
             </div>
         </div>
+    @endif
+
+    {{-- Modal de importación de Excel --}}
+    @if ($showImportModal)
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 bg-opacity-50">
+        <!-- Contenedor del modal -->
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col relative">
+            
+            <!-- Encabezado -->
+            <div class="px-6 py-4 border-b">
+                <h2 class="text-xl font-bold text-gray-800">
+                    Importar postulantes desde Excel
+                </h2>
+            </div>
+
+            <!-- Contenido con scroll interno -->
+            <div class="px-6 py-4 overflow-y-auto flex-1">
+                {{-- Selección de archivo --}}
+                <div class="space-y-3">
+                    <label class="block text-sm font-medium text-gray-700">Seleccionar archivo</label>
+                    <input type="file" wire:model="archivoExcel" accept=".xlsx,.xls,.csv"
+                        class="w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+
+                    @error('archivoExcel')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+
+                    @if ($archivoExcel)
+                        <p class="text-sm text-gray-600 mt-1">
+                            <strong>Archivo seleccionado:</strong> {{ $archivoExcel->getClientOriginalName() }}
+                        </p>
+                    @endif
+                </div>
+
+                {{-- Errores de importación --}}
+                @if ($importErrors)
+                    <div class="overflow-x-auto bg-red-50 border border-red-300 rounded-lg mt-4">
+                        <h5 class="text-md font-semibold px-4 pt-3 text-red-700">Errores de importación:</h5>
+                        <div class="max-h-[40vh] overflow-y-auto">
+                            <table class="min-w-full text-sm text-left text-gray-700 mt-2">
+                                <thead class="bg-red-100 border-b border-red-200 sticky top-0">
+                                    <tr>
+                                        <th class="px-4 py-2">Fila</th>
+                                        <th class="px-4 py-2">Campo</th>
+                                        <th class="px-4 py-2">Error</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($importErrors as $failure)
+                                        <tr class="border-b border-red-200 hover:bg-red-100">
+                                            <td class="px-4 py-2">{{ $failure['row'] }}</td>
+                                            <td class="px-4 py-2">{{ $failure['attribute'] }}</td>
+                                            <td class="px-4 py-2 text-red-700">
+                                                {{ implode(', ', $failure['errors']) }}
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Botones -->
+            <div class="flex justify-end gap-3 px-6 py-4 border-t">
+                <button type="button" wire:click="closeImportModal"
+                    class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+                    Cancelar
+                </button>
+
+                <button wire:click="importarExcel"
+                    class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 shadow">
+                    Importar
+                </button>
+            </div>
+        </div>
+    </div>
     @endif
 
 </div>

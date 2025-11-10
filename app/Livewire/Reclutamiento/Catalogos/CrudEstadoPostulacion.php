@@ -109,7 +109,7 @@ class CrudEstadoPostulacion extends Component
         if ($this->search) {
             $query->where(function ($q) {
                 $q->where('nombre', 'like', '%' . $this->search . '%')
-                  ->orWhere('descripcion', 'like', '%' . $this->search . '%');
+                    ->orWhere('descripcion', 'like', '%' . $this->search . '%');
             });
         }
 
