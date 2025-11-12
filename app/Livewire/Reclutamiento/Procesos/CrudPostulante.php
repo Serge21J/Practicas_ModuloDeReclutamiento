@@ -13,6 +13,11 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\PostulantesImport;
 use Maatwebsite\Excel\Validators\ValidationException;
 
+// AGREGADOS PARA EXPORTAR EXCEL Y PDF
+use App\Exports\PostulantesExport;
+use Barryvdh\DomPDF\Facade\Pdf;
+
+
 class CrudPostulante extends Component
 {
     use WithPagination, WithFileUploads;
@@ -210,6 +215,25 @@ class CrudPostulante extends Component
         }
 
         $this->reset('archivoExcel');
+    }
+
+
+    public function exportExcel()
+    {
+        return Excel::download(new PostulantesExport, 'postulantes.xlsx');
+    }
+
+    public function exportPDF()
+    {
+        $postulantes = Postulante::all();
+
+        $pdf = Pdf::loadView('reclutamiento.reportes.postulantes', ['postulantes' => $postulantes])
+                ->setPaper('a4', 'landscape');
+
+        return response()->streamDownload(
+            fn() => print($pdf->output()),
+            'postulantes.pdf'
+        );
     }
 
 }

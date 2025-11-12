@@ -93,6 +93,18 @@
         </div>
     @endif
 
+    <div class="flex justify-end space-x-3 mb-4">
+        <button wire:click="exportExcel"
+            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+            Exportar Excel
+        </button>
+
+        <button wire:click="exportPDF"
+            class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+            Exportar PDF
+        </button>
+    </div>
+
     {{-- Tabla principal --}}
     <div class="bg-white rounded-2xl shadow-lg p-6">
         <div class="overflow-x-auto">
