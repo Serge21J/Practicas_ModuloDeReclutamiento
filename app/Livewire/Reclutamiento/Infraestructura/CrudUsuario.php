@@ -58,7 +58,7 @@ class CrudUsuario extends Component
             'nombre' => 'required|string|min:3|max:100',
             'apellido' => 'required|string|max:100',
             'email' => 'required|email|unique:usuarios,email,' . $this->usuario_id,
-            'telefono' => 'nullable|digits_between:7,9',
+            'telefono' => 'nullable|digits_between:7,15',
             'cargo' => 'required|string|min:3|max:100',
             'password' => $this->usuario_id ? 'nullable|min:6' : 'required|min:6',
             'estado' => 'required|in:0,1',

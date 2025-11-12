@@ -11,6 +11,7 @@ use Illuminate\Validation\Rule;
 use Livewire\WithFileUploads;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\PostulantesImport;
+use Maatwebsite\Excel\Validators\ValidationException;
 
 class CrudPostulante extends Component
 {
@@ -21,7 +22,6 @@ class CrudPostulante extends Component
     public $search = '';
     public $isModalOpen = false;
 
-    // Campo para importar Excel
     public $archivoExcel;
 
     protected $paginationTheme = 'tailwind';
@@ -86,7 +86,7 @@ class CrudPostulante extends Component
                 'email',
                 Rule::unique('postulantes', 'email')->ignore($this->postulante_id),
             ],
-            'telefono' => ['required', 'digits_between:7,9'],
+            'telefono' => ['required', 'digits_between:7,15'],
             'direccion' => ['required', 'string', 'min:5', 'max:150'],
             'fecha_nacimiento' => ['required', 'date'],
         ];
@@ -104,7 +104,7 @@ class CrudPostulante extends Component
         'email.email' => 'Debe ingresar un correo válido.',
         'email.unique' => 'El correo ya está registrado.',
         'telefono.required' => 'El teléfono es obligatorio.',
-        'telefono.digits_between' => 'El teléfono debe tener entre 7 y 9 dígitos.',
+        'telefono.digits_between' => 'El teléfono debe tener entre 7 y 15 dígitos.',
         'direccion.required' => 'La dirección es obligatoria.',
         'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
     ];
@@ -163,13 +163,12 @@ class CrudPostulante extends Component
         session()->flash('message', ' Postulante eliminado correctamente.');
     }
 
-    // Importar Excel
-    protected $rulesExcel = [
-        'archivoExcel' => 'required|mimes:xlsx,csv',
-    ];
-
     public $importErrors = [];
     public $showImportModal = false;
+
+    protected $rulesExcel = [
+        'archivoExcel' => 'required|mimes:xlsx,xls,csv',
+    ];
 
     public function openImportModal()
     {
@@ -189,11 +188,14 @@ class CrudPostulante extends Component
             'archivoExcel' => 'required|mimes:xlsx,xls,csv',
         ]);
 
-        $import = new PostulantesImport();
-        Excel::import($import, $this->archivoExcel->getRealPath());
+        try {
+            Excel::import(new PostulantesImport(), $this->archivoExcel->getRealPath());
 
-        if (method_exists($import, 'failures') && $import->failures()->isNotEmpty()) {
-            $this->importErrors = $import->failures()->map(function ($failure) {
+            session()->flash('message', 'Importación completada correctamente.');
+            $this->closeImportModal();
+        } catch (ValidationException $e) {
+
+            $this->importErrors = collect($e->failures())->map(function ($failure) {
                 return [
                     'row' => $failure->row(),
                     'attribute' => $failure->attribute(),
@@ -201,11 +203,10 @@ class CrudPostulante extends Component
                 ];
             })->toArray();
 
-            session()->flash('error', 'Algunos registros no se importaron. Revisa los errores.');
-        } else {
-            $this->importErrors = [];
-            session()->flash('message', 'Importación completada correctamente.');
-            $this->closeImportModal();
+            session()->flash('error', 'Error en la importación. Corrige los datos indicados e inténtalo nuevamente.');
+        } catch (\Throwable $e) {
+
+            session()->flash('error', 'Ocurrió un error inesperado durante la importación: ' . $e->getMessage());
         }
 
         $this->reset('archivoExcel');
