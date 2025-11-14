@@ -23,7 +23,8 @@
                     <svg class="w-3 h-3 text-gray-400 mx-1" fill="none" viewBox="0 0 6 10">
                         <path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m1 9 4-4-4-4"/>
                     </svg>
-                    <span class="text-sm font-semibold text-blue-800">Vacantes</span>
+                    <a href="{{ route('reclutamiento.vacantes.index') }}"
+                        class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2">Vacantes</a>
                 </div>
             </li>
         </ol>
@@ -42,6 +43,32 @@
         </button>
     </div>
 
+    {{-- Dashboard de Resumen --}}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+
+        <div class="p-4 bg-green-100 rounded-xl shadow text-center">
+            <p class="text-sm font-semibold text-green-700">Vacantes Activas</p>
+            <h2 class="text-3xl font-extrabold text-green-800 mt-1">
+                {{ $contadorActivas }}
+            </h2>
+        </div>
+
+        <div class="p-4 bg-yellow-100 rounded-xl shadow text-center">
+            <p class="text-sm font-semibold text-yellow-700">Vacantes Cerradas</p>
+            <h2 class="text-3xl font-extrabold text-yellow-800 mt-1">
+                {{ $contadorCerradas }}
+            </h2>
+        </div>
+
+        <div class="p-4 bg-red-100 rounded-xl shadow text-center">
+            <p class="text-sm font-semibold text-red-700">Vacantes Canceladas</p>
+            <h2 class="text-3xl font-extrabold text-red-800 mt-1">
+                {{ $contadorCanceladas }}
+            </h2>
+        </div>
+
+    </div>
+
     {{-- Filtros y búsqueda --}}
     <div class="bg-white p-5 mb-6 rounded-xl shadow border border-gray-200 flex flex-col md:flex-row gap-4 md:items-end md:justify-between">
         <div class="flex-1">
@@ -58,7 +85,15 @@
                 <option value="3">Cancelada</option>
             </select>
         </div>
+
+        <div wire:ignore class="md:col-span-2">
+            <label for="rango_fecha" class="block text-sm font-semibold text-gray-700 mb-1">Rango de fechas</label>
+            <input type="text" id="rango_fecha" placeholder="Ingrese intervalo"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
     </div>
+
+
 
     @if (session()->has('message'))
         <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg shadow-sm flex items-center gap-2">
@@ -94,8 +129,10 @@
                             <td class="px-4 py-3 text-sm font-medium">{{ $vacante->cargo }}</td>
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $vacante->descripcion ?? '—' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $vacante->requisitos ?? '—' }}</td>
-                            <td class="px-4 py-3 text-sm text-center">{{ $vacante->fecha_publicacion }}</td>
-                            <td class="px-4 py-3 text-sm text-center">{{ $vacante->fecha_cierre ?? '—' }}</td>
+                            <td class="px-4 py-3 text-sm text-center">
+                                {{ \Carbon\Carbon::parse($vacante->fecha_publicacion)->format('d/m/Y') }}</td>
+                            <td class="px-4 py-3 text-sm text-center">
+                                {{ $vacante->fecha_cierre ? \Carbon\Carbon::parse($vacante->fecha_cierre)->format('d/m/Y') : '—' }}</td>
                             <td class="px-4 py-3 text-center">
                                 @switch($vacante->estado)
                                     @case(1)
@@ -108,7 +145,7 @@
                                         <span class="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs font-semibold">Cancelada</span>
                                         @break
                                 @endswitch
-                            <td class="px-4 py-3 text-center text-sm font-semibold text-gray-800"> {{-- 🆕 --}}
+                            <td class="px-4 py-3 text-center text-sm font-semibold text-gray-800">
                                 {{ $vacante->vacantes_ocupadas ?? 0 }} / {{ $vacante->cantidad_vacantes ?? 0 }}
                             </td>
                             </td>
@@ -120,7 +157,7 @@
                                             d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                     </svg>
                                 </button>
-                                <!-- Botón Eliminar -->
+                                
                                 <div x-data="{ showModal: false }" class="inline-block">
                                     <button 
                                         @click="showModal = true"
@@ -263,3 +300,31 @@
         </div>
     @endif
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        flatpickr("#rango_fecha", {
+            mode: "range",
+            locale: "es",
+            dateFormat: "d/m/Y",
+            onClose: function(selectedDates, dateStr, instance) {
+                if (selectedDates.length === 2) {
+
+                    // → convertimos a YYYY-MM-DD para la BD
+                    const fechaInicio = selectedDates[0].toISOString().split('T')[0];
+                    const fechaFin = selectedDates[1].toISOString().split('T')[0];
+
+                    // → enviamos a Livewire
+                    @this.set('fecha_inicio', fechaInicio);
+                    @this.set('fecha_fin', fechaFin);
+
+                    // → formato visible para el input
+                    const mostrarInicio = selectedDates[0].toLocaleDateString('es-PE');
+                    const mostrarFin = selectedDates[1].toLocaleDateString('es-PE');
+                    instance.input.value = `${mostrarInicio} - ${mostrarFin}`;
+                }
+            }
+        });
+    });
+</script>
+

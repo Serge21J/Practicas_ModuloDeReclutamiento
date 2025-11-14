@@ -37,7 +37,8 @@
                         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="m1 9 4-4-4-4" />
                     </svg>
-                    <span class="text-sm font-semibold text-blue-800">Tipos de Documento</span>
+                    <a href="{{ route('reclutamiento.catalogos.tipos-documento') }}"
+                        class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2">Tipos de Documento</a>
                 </div>
             </li>
         </ol>

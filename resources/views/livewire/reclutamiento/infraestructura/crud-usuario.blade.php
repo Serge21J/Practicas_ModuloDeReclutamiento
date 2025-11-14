@@ -28,7 +28,8 @@
                         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="m1 9 4-4-4-4" />
                     </svg>
-                    <span class="text-sm font-semibold text-blue-800">Usuarios</span>
+                    <a href="{{ route('reclutamiento.usuarios') }}"
+                        class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2">Usuarios</a>
                 </div>
             </li>
         </ol>

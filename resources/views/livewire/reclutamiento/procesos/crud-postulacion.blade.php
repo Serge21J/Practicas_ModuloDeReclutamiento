@@ -28,7 +28,8 @@
                         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="m1 9 4-4-4-4" />
                     </svg>
-                    <span class="text-sm font-semibold text-blue-800">Postulaciones</span>
+                    <a href="{{ route('reclutamiento.postulaciones.index') }}"
+                        class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2">Potulaciones</a>
                 </div>
             </li>
         </ol>
@@ -53,7 +54,7 @@
 
     {{-- FILTROS DE BÚSQUEDA --}}
     <div class="bg-white p-6 mb-6 rounded-xl shadow border border-gray-200">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
             {{-- Postulante (por nombre o DNI) --}}
             <div>
@@ -147,15 +148,11 @@
                 </select>
             </div>
 
-            {{-- Rango de fechas --}}
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Rango de fechas</label>
-                <div class="flex space-x-2">
-                    <input type="date" wire:model="fecha_inicio"
-                        class="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                    <input type="date" wire:model="fecha_fin"
-                        class="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                </div>
+                {{-- Rango de fechas --}}
+            <div wire:ignore>
+                <label for="rango_fecha" class="block text-sm font-semibold text-gray-700 mb-1">Rango de fechas</label>
+                <input type="text" id="rango_fecha" placeholder="Ingrese intervalo"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
             </div>
         </div>
 
@@ -243,7 +240,9 @@
                             <td class="px-6 py-3 text-sm text-gray-700">{{ $p->vacante->cargo ?? '' }}</td>
                             <td class="px-6 py-3 text-sm text-gray-700">{{ $p->estadoPostulacion->nombre ?? '' }}</td>
                             <td class="px-6 py-3 text-sm text-gray-700">{{ $p->usuarioRegistro->nombre ?? '' }}</td>
-                            <td class="px-6 py-3 text-sm text-gray-700">{{ $p->fecha_postulacion }}</td>
+                            <td class="px-6 py-3 text-sm text-gray-700">
+                                {{ \Carbon\Carbon::parse($p->fecha_postulacion)->format('d-m-Y') }}
+                            </td>
                             <td class="px-6 py-3 text-center flex justify-center gap-3">
 
                                 <button wire:click="editar({{ $p->id }})"
@@ -473,3 +472,30 @@
         </div>
     @endif
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        flatpickr("#rango_fecha", {
+            mode: "range",
+            locale: "es",
+            dateFormat: "d/m/Y",
+            onClose: function(selectedDates, dateStr, instance) {
+                if (selectedDates.length === 2) {
+
+                    // → convertimos a YYYY-MM-DD para la BD
+                    const fechaInicio = selectedDates[0].toISOString().split('T')[0];
+                    const fechaFin = selectedDates[1].toISOString().split('T')[0];
+
+                    // → enviamos a Livewire
+                    @this.set('fecha_inicio', fechaInicio);
+                    @this.set('fecha_fin', fechaFin);
+
+                    // → formato visible para el input
+                    const mostrarInicio = selectedDates[0].toLocaleDateString('es-PE');
+                    const mostrarFin = selectedDates[1].toLocaleDateString('es-PE');
+                    instance.input.value = `${mostrarInicio} - ${mostrarFin}`;
+                }
+            }
+        });
+    });
+</script>

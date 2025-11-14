@@ -12,9 +12,14 @@ class CrudVacante extends Component
 
     public $vacante_id;
     public $cargo, $descripcion, $requisitos, $fecha_publicacion, $fecha_cierre, $estado;
-    public $cantidad_vacantes, $vacantes_ocupadas = 0; // 🆕 Campos reales según tu BD
+    public $cantidad_vacantes, $vacantes_ocupadas = 0;
+
     public $search = '';
     public $filtro_estado = '';
+
+    public $fecha_desde;
+    public $fecha_hasta;
+
     public $isModalOpen = false;
 
     protected $rules = [
@@ -24,7 +29,7 @@ class CrudVacante extends Component
         'fecha_publicacion' => 'required|date',
         'fecha_cierre' => 'nullable|date|after_or_equal:fecha_publicacion',
         'estado' => 'required|in:1,2,3',
-        'cantidad_vacantes' => 'required|integer|min:1', // 🆕 Validación para número de cupos
+        'cantidad_vacantes' => 'required|integer|min:1',
     ];
 
     protected $messages = [
@@ -35,42 +40,61 @@ class CrudVacante extends Component
         'fecha_publicacion.required' => 'La fecha de publicación es obligatoria.',
         'fecha_cierre.after_or_equal' => 'La fecha de cierre debe ser igual o posterior a la fecha de publicación.',
         'estado.required' => 'Debe seleccionar un estado.',
-        'cantidad_vacantes.required' => 'Debe indicar el número de vacantes disponibles.', // 🆕
-        'cantidad_vacantes.min' => 'Debe haber al menos una vacante disponible.', // 🆕
+        'cantidad_vacantes.required' => 'Debe indicar el número de vacantes disponibles.',
+        'cantidad_vacantes.min' => 'Debe haber al menos una vacante disponible.',
     ];
 
-    public function render()
-    {
-        $query = Vacante::query();
+public $fecha_inicio;
+public $fecha_fin;
 
-        if ($this->search) {
-            $query->where(function ($q) {
-                $q->where('cargo', 'like', '%' . $this->search . '%')
-                    ->orWhere('descripcion', 'like', '%' . $this->search . '%')
-                    ->orWhere('requisitos', 'like', '%' . $this->search . '%');
-            });
-        }
+public function updatingFechaInicio() { $this->resetPage(); }
+public function updatingFechaFin() { $this->resetPage(); }
 
-        if ($this->filtro_estado !== '') {
-            $query->where('estado', $this->filtro_estado);
-        }
+public function render()
+{
+    $query = Vacante::query();
 
-        $vacantes = $query->latest()->paginate(6);
-
-        return view('livewire.reclutamiento.procesos.crud-vacante', [
-            'vacantes' => $vacantes,
-        ]);
+    // FILTRO BÚSQUEDA
+    if ($this->search) {
+        $query->where(function ($q) {
+            $q->where('cargo', 'like', '%' . $this->search . '%')
+                ->orWhere('descripcion', 'like', '%' . $this->search . '%')
+                ->orWhere('requisitos', 'like', '%' . $this->search . '%');
+        });
     }
 
-    public function updatingSearch()
-    {
-        $this->resetPage();
+    // FILTRO ESTADO
+    if ($this->filtro_estado !== '') {
+        $query->where('estado', $this->filtro_estado);
     }
 
-    public function updatingFiltroEstado()
-    {
-        $this->resetPage();
+    // FILTRO FECHAS
+    if ($this->fecha_inicio) {
+        $query->whereDate('fecha_publicacion', '>=', $this->fecha_inicio);
     }
+
+    if ($this->fecha_fin) {
+        $query->whereDate('fecha_publicacion', '<=', $this->fecha_fin);
+    }
+
+    $vacantes = $query->latest()->paginate(6);
+
+    $contadorActivas = (clone $query)->where('estado', 1)->count();
+    $contadorCerradas = (clone $query)->where('estado', 2)->count();
+    $contadorCanceladas = (clone $query)->where('estado', 3)->count();
+
+    return view('livewire.reclutamiento.procesos.crud-vacante', [
+        'vacantes' => $vacantes,
+        'contadorActivas' => $contadorActivas,
+        'contadorCerradas' => $contadorCerradas,
+        'contadorCanceladas' => $contadorCanceladas,
+    ]);
+}
+
+    public function updatingSearch()         { $this->resetPage(); }
+    public function updatingFiltroEstado()   { $this->resetPage(); }
+    public function updatingFechaDesde()     { $this->resetPage(); }
+    public function updatingFechaHasta()     { $this->resetPage(); }
 
     public function create()
     {
@@ -81,13 +105,14 @@ class CrudVacante extends Component
     public function edit($id)
     {
         $vacante = Vacante::findOrFail($id);
-        $this->vacante_id = $vacante->id;
-        $this->cargo = $vacante->cargo;
-        $this->descripcion = $vacante->descripcion;
-        $this->requisitos = $vacante->requisitos;
+
+        $this->vacante_id        = $vacante->id;
+        $this->cargo             = $vacante->cargo;
+        $this->descripcion       = $vacante->descripcion;
+        $this->requisitos        = $vacante->requisitos;
         $this->fecha_publicacion = $vacante->fecha_publicacion;
-        $this->fecha_cierre = $vacante->fecha_cierre;
-        $this->estado = $vacante->estado;
+        $this->fecha_cierre      = $vacante->fecha_cierre;
+        $this->estado            = $vacante->estado;
         $this->cantidad_vacantes = $vacante->cantidad_vacantes;
         $this->vacantes_ocupadas = $vacante->vacantes_ocupadas;
 
@@ -99,17 +124,17 @@ class CrudVacante extends Component
         $this->validate();
 
         $this->cantidad_vacantes = (int) $this->cantidad_vacantes;
+
         Vacante::updateOrCreate(
             ['id' => $this->vacante_id],
             [
-                'cargo' => $this->cargo,
-                'descripcion' => $this->descripcion,
-                'requisitos' => $this->requisitos,
+                'cargo'             => $this->cargo,
+                'descripcion'       => $this->descripcion,
+                'requisitos'        => $this->requisitos,
                 'fecha_publicacion' => $this->fecha_publicacion,
-                'fecha_cierre' => $this->fecha_cierre,
-                'estado' => $this->estado,
+                'fecha_cierre'      => $this->fecha_cierre,
+                'estado'            => $this->estado,
                 'cantidad_vacantes' => $this->cantidad_vacantes,
-                // si es nuevo, inicia en 0
                 'vacantes_ocupadas' => $this->vacante_id ? $this->vacantes_ocupadas : 0,
             ]
         );
