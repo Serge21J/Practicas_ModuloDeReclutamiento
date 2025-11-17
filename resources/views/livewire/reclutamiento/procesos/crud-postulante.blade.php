@@ -69,15 +69,53 @@
         </div>
     </div>
 
-    {{-- Barra de búsqueda --}}
-    <div
-        class="flex flex-col md:flex-row md:items-end md:justify-between bg-white p-5 mb-6 rounded-xl shadow border border-gray-200 gap-4">
-        <div class="flex-1">
-            <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Buscar postulante</label>
-            <input type="text" id="search" wire:model.live="search" placeholder="Buscar por nombre, apellido o DNI..."
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm" />
+    <div class="flex flex-col md:flex-row gap-6 mb-6">
+
+        <div class="w-full md:w-1/2 bg-white p-5 rounded-xl shadow border border-gray-200">
+            <label for="search" class="block text-sm font-semibold text-gray-700 mb-1">Buscar postulante</label>
+            <input
+                type="text"
+                id="search"
+                wire:model.live="search"
+                placeholder="Buscar por nombre, apellido o DNI..."
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+            />
+        </div>
+
+        <div class="w-full md:w-1/2 bg-white p-5 rounded-xl shadow border border-gray-200">
+            <div class="flex items-end gap-4">
+
+                <div wire:ignore class="flex-1">
+                    <label for="rango_fecha" class="block text-sm font-semibold text-gray-700 mb-1">Rango de fechas</label>
+                    <input
+                        type="text"
+                        id="rango_fecha"
+                        placeholder="Ingrese intervalo"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    >
+                </div>
+
+                <div class="w-32 flex-shrink-0">
+                    @php
+                        $isFiltered = !empty($fecha_inicio) && !empty($fecha_fin);
+
+                        $totalApplicantsOverall = $totalApplicantsOverall ?? 0;
+
+                        $countToShow = $isFiltered ? $totalPostulantesRango : $totalApplicantsOverall;
+                        $title = $isFiltered ? 'Encontrados' : 'Total General';
+                        $color = $isFiltered ? 'bg-green-100 text-green-700' : 'bg-indigo-100 text-indigo-700';
+                    @endphp
+
+                    <div class="{{ $color }} p-3 rounded-lg text-center shadow-md border border-gray-100">
+                        <div class="text-xs font-medium uppercase truncate">{{ $title }}</div>
+                        <div class="text-2xl font-bold mt-1">{{ $countToShow }}</div>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </div>
+
 
     {{-- Notificación --}}
     @if (session()->has('message'))
@@ -150,7 +188,7 @@
                                 @endif
                             </td>
                             {{-- Acciones --}}
-                            <td class="px-6 py-3 text-center flex justify-center gap-3">
+                            <td class="px-6 py-4 text-sm font-medium relative h-full flex items-center justify-center gap-3">
                                 <button wire:click="edit({{ $postulante->id }})"
                                     class="p-2 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"
                                     title="Editar registro">
@@ -387,3 +425,30 @@
     @endif
 
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        flatpickr("#rango_fecha", {
+            mode: "range",
+            locale: "es",
+            dateFormat: "d/m/Y",
+            onClose: function(selectedDates, dateStr, instance) {
+                if (selectedDates.length === 2) {
+
+                    // → convertimos a YYYY-MM-DD para la BD
+                    const fechaInicio = selectedDates[0].toISOString().split('T')[0];
+                    const fechaFin = selectedDates[1].toISOString().split('T')[0];
+
+                    /// → enviamos a Livewire
+                    @this.set('fecha_inicio', fechaInicio);
+                    @this.set('fecha_fin', fechaFin);
+
+                    // → formato visible para el input
+                    const mostrarInicio = selectedDates[0].toLocaleDateString('es-PE');
+                    const mostrarFin = selectedDates[1].toLocaleDateString('es-PE');
+                    instance.input.value = `${mostrarInicio} - ${mostrarFin}`;
+                }
+            }
+        });
+    });
+</script>

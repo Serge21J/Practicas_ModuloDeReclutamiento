@@ -15,7 +15,7 @@ use Maatwebsite\Excel\Validators\ValidationException;
 
 // AGREGADOS PARA EXPORTAR EXCEL Y PDF
 use App\Exports\PostulantesExport;
-use Barryvdh\DomPDF\Facade\Pdf;
+// use Barryvdh\DomPDF\Facade\Pdf;
 
 
 class CrudPostulante extends Component
@@ -33,11 +33,18 @@ class CrudPostulante extends Component
 
     public function render()
     {
-        $postulantes = Postulante::where(function ($query) {
-            $query->where('nombre', 'like', "%{$this->search}%")
-                ->orWhere('apellido', 'like', "%{$this->search}%")
-                ->orWhere('dni', 'like', "%{$this->search}%");
-        })
+        $postulantes = Postulante::query()
+            ->where(function ($query) {
+                $query->where('nombre', 'like', "%{$this->search}%")
+                    ->orWhere('apellido', 'like', "%{$this->search}%")
+                    ->orWhere('dni', 'like', "%{$this->search}%");
+            })
+            ->when($this->fecha_inicio && $this->fecha_fin, function ($query) {
+                $query->whereBetween('created_at', [
+                    $this->fecha_inicio . ' 00:00:00',
+                    $this->fecha_fin . ' 23:59:59'
+                ]);
+            })
             ->whereNull('deleted_at')
             ->orderBy('id', 'desc')
             ->paginate(8);
@@ -47,7 +54,6 @@ class CrudPostulante extends Component
         ]);
     }
 
-    // Modales
     public function openModal()
     {
         $this->resetFields();
@@ -220,20 +226,64 @@ class CrudPostulante extends Component
 
     public function exportExcel()
     {
-        return Excel::download(new PostulantesExport, 'postulantes.xlsx');
+        return Excel::download(new PostulantesExport($this->fecha_inicio, $this->fecha_fin),
+    'postulantes_filtrados.xlsx');
     }
+
+
+    public $fechaInicio;
+    public $fechaFin;
 
     public function exportPDF()
     {
-        $postulantes = Postulante::all();
+        $query = Postulante::orderBy('id', 'desc');
 
-        $pdf = Pdf::loadView('reclutamiento.reportes.postulantes', ['postulantes' => $postulantes])
-                ->setPaper('a4', 'landscape');
+        if ($this->fecha_inicio && $this->fecha_fin) {
+            $query->whereBetween('created_at', [
+                $this->fecha_inicio . ' 00:00:00',
+                $this->fecha_fin . ' 23:59:59'
+            ]);
+        }
+
+        $postulantes = $query->get();
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView(
+            'reclutamiento.reportes.postulantes',
+            ['postulantes' => $postulantes]
+        )->setPaper('a4', 'landscape');
 
         return response()->streamDownload(
             fn() => print($pdf->output()),
-            'postulantes.pdf'
+            'postulantes_filtrados.pdf'
         );
+    }
+
+
+    public $fecha_inicio;
+    public $fecha_fin;
+    public $totalPostulantesRango = 0;
+
+    public function updatedFechaInicio()
+    {
+        $this->actualizarConteo();
+    }
+
+    public function updatedFechaFin()
+    {
+        $this->actualizarConteo();
+    }
+
+    public function actualizarConteo()
+    {
+        if (!$this->fecha_inicio || !$this->fecha_fin) {
+            $this->totalPostulantesRango = 0;
+            return;
+        }
+
+        $this->totalPostulantesRango = Postulante::whereBetween(
+            'created_at',
+            [$this->fecha_inicio . ' 00:00:00', $this->fecha_fin . ' 23:59:59']
+        )->count();
     }
 
 }
