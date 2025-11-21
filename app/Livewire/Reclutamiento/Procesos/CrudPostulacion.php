@@ -315,11 +315,11 @@ class CrudPostulacion extends Component
         }
 
         $aprobados = $postulaciones->filter(function ($p) {
-            return in_array($p->estadoPostulacion->nombre, ['Aprobado', 'Contratado']);
+            return in_array($p->estadoPostulacion->nombre, ['Contratado']);
         })->count();
 
         $rechazados = $postulaciones->filter(function ($p) {
-            return in_array($p->estadoPostulacion->nombre, ['Rechazado', 'Descartado']);
+            return in_array($p->estadoPostulacion->nombre, ['Rechazado']);
         })->count();
 
         $this->tasa_aprobados = round(($aprobados / $total) * 100, 2);
@@ -379,7 +379,13 @@ class CrudPostulacion extends Component
         
         $this->grafico_tipo = $tipo;
         
-        $this->dispatch('grafico-actualizado', data: $this->grafico_data, tipo: $this->grafico_tipo);
+        $postulacionesFiltradas = $this->obtenerPostulacionesParaMetricas();
+        $this->calcularGraficoData($postulacionesFiltradas);
+        
+        $this->dispatch('grafico-actualizado', 
+            data: $this->grafico_data, 
+            tipo: $this->grafico_tipo
+        );
     }
 
     public function render()

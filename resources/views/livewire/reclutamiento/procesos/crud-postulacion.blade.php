@@ -188,38 +188,58 @@
     {{-- DASHBOARD --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
 
-        {{-- Tasa de Aprobados vs Rechazados --}}
-        <div class="bg-white p-6 rounded-xl shadow border border-gray-200 lg:col-span-1 flex flex-col justify-between">
-            <h3 class="text-xl font-bold text-gray-800 mb-4">✅ Tasa de Aprobados vs Rechazados</h3>
-            <div class="space-y-4">
+        <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 lg:col-span-1 flex flex-col transition duration-300 hover:shadow-xl">
+            <h3 class="text-2xl font-extrabold text-gray-900 mb-6 border-b pb-3">Tasa de Éxito de Contratación</h3>
+            <div class="flex flex-col flex-grow justify-center"> 
                 @if($tasa_aprobados === 0 && $tasa_rechazados === 0 && ($fecha_inicio || $fecha_fin))
-                    <p class="text-gray-500 italic">Sin datos para el rango seleccionado.</p>
+                    <p class="text-gray-500 italic text-center py-4">Sin datos para el rango seleccionado.</p>
                 @else
-                    <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
-                        <span class="text-green-700 font-medium">Aprobados/Contratados</span>
-                        <span class="text-2xl font-extrabold text-green-800">{{ $tasa_aprobados }}%</span>
-                    </div>
-                    <div class="flex justify-between items-center p-3 bg-red-50 rounded-lg">
-                        <span class="text-red-700 font-medium">Rechazados/Descartados</span>
-                        <span class="text-2xl font-extrabold text-red-800">{{ $tasa_rechazados }}%</span>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-4 bg-green-50 border-l-4 border-green-500 rounded-lg transform hover:scale-[1.01] transition duration-200">
+                            <span class="text-lg font-semibold text-green-800">Contratados</span>
+                            <span class="text-3xl font-black text-green-700">{{ $tasa_aprobados }}%</span>
+                        </div>
+                        <div class="flex justify-between items-center p-4 bg-red-50 border-l-4 border-red-500 rounded-lg transform hover:scale-[1.01] transition duration-200">
+                            <span class="text-lg font-semibold text-red-800">Rechazados</span>
+                            <span class="text-3xl font-black text-red-700">{{ $tasa_rechazados }}%</span>
+                        </div>
                     </div>
                 @endif
             </div>
         </div>
 
         {{-- Top 3 Fuentes Efectivas --}}
-        <div class="bg-white p-6 rounded-xl shadow border border-gray-200 lg:col-span-1">
-            <h3 class="text-xl font-bold text-gray-800 mb-4">🏆 Top 3 Fuentes Efectivas (Contratados)</h3>
+        <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 lg:col-span-1 transition duration-300 hover:shadow-xl">
+            <h3 class="text-2xl font-extrabold text-gray-900 mb-6 border-b pb-3"> Top Fuentes Efectivas</h3>
             @if(count($top_fuentes_efectivas) === 0 && ($fecha_inicio || $fecha_fin))
-                <p class="text-gray-500 italic">Sin datos de contratados en el rango seleccionado.</p>
+                <p class="text-gray-500 italic text-center py-4">Sin datos de contratados en el rango seleccionado.</p>
             @else
-                <ol class="space-y-3">
+                <ol class="space-y-3 list-none p-0">
                     @foreach($top_fuentes_efectivas as $key => $f)
-                        <li class="flex justify-between items-center p-2 rounded-lg {{ $key === 0 ? 'bg-yellow-100 border-l-4 border-yellow-500' : 'bg-gray-50' }}">
-                            <span class="text-sm font-semibold text-gray-700">{{ $key + 1 }}. {{ $f['fuente'] }}</span>
+                        @php
+                            $podium_classes = match ($key) {
+                                0 => 'bg-yellow-50 border-yellow-500 text-yellow-800 ring-4 ring-yellow-200',
+                                1 => 'bg-gray-100 border-gray-500 text-gray-800',
+                                2 => 'bg-orange-100 border-orange-500 text-orange-800',
+                                default => 'bg-gray-50 border-gray-200 text-gray-700',
+                            };
+                        @endphp
+                        <li class="flex justify-between items-center p-3 rounded-xl border-l-4 font-semibold {{ $podium_classes }} transition duration-200 hover:shadow-md">
+                            <span class="text-base flex items-center">
+                                @if($key === 0) 
+                                    🥇
+                                @elseif($key === 1) 
+                                    🥈
+                                @elseif($key === 2) 
+                                    🥉
+                                @else
+                                    {{ $key + 1 }}.
+                                @endif
+                                <span class="ml-2 truncate">{{ $f['fuente'] }}</span>
+                            </span>
                             <div class="text-right">
-                                <span class="block text-lg font-bold text-gray-800">{{ $f['contratados'] }}</span>
-                                <span class="text-xs text-gray-500">({{ $f['aprobados'] }} Aprobados)</span>
+                                <span class="block text-xl font-black">{{ $f['contratados'] }}</span>
+                                <span class="text-xs font-normal text-gray-600">({{ $f['aprobados'] }} Aprobados)</span>
                             </div>
                         </li>
                     @endforeach
@@ -230,21 +250,24 @@
 
         {{-- Gráfico Principal --}}
         <div x-data="{ tipo: @entangle('grafico_tipo') }"
-            class="bg-white p-6 rounded-xl shadow border border-gray-200 lg:col-span-1 flex flex-col">
+            class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 lg:col-span-1 flex flex-col transition duration-300 hover:shadow-xl">
             
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-xl font-bold text-gray-800">📊 Postulaciones por Estado</h3>
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-extrabold text-gray-900"> Postulaciones por Estado</h3>
                 
-                {{-- Toggle para cambiar el tipo de gráfico --}}
-                <div role="group" class="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-1">
-                    <button @click="$wire.cambiarTipoGrafico('barras')"
-                        :class="tipo === 'barras' ? 'bg-blue-600 text-white shadow' : 'text-gray-600 hover:bg-gray-100'"
-                        class="px-3 py-1 text-xs font-medium rounded-md transition duration-150">
+                <div role="group" aria-label="Seleccionar tipo de gráfico" class="inline-flex rounded-lg p-0.5 bg-gray-100 shadow-inner">
+                    <button @click="$wire.cambiarTipoGrafico('barras')" 
+                        :class="$wire.grafico_tipo === 'barras' ? 'bg-blue-600 text-white shadow-md' : 'text-gray-700 hover:bg-gray-200'"
+                        class="px-2 py-1 text-sm font-bold rounded-xl transition duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        aria-pressed="false"
+                        aria-controls="graficoPrincipal">
                         Barras
                     </button>
                     <button @click="$wire.cambiarTipoGrafico('pastel')"
-                        :class="tipo === 'pastel' ? 'bg-blue-600 text-white shadow' : 'text-gray-600 hover:bg-gray-100'"
-                        class="px-3 py-1 text-xs font-medium rounded-md transition duration-150">
+                        :class="$wire.grafico_tipo === 'pastel' ? 'bg-blue-600 text-white shadow-md' : 'text-gray-700 hover:bg-gray-200'"
+                        class="px-2 py-1 text-sm font-bold rounded-xl transition duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        aria-pressed="false"
+                        aria-controls="graficoPrincipal">
                         Pastel
                     </button>
                 </div>
@@ -252,11 +275,12 @@
 
             <div class="relative flex-grow min-h-[300px]">
                 @if (empty($grafico_data))
-                    <div class="absolute inset-0 flex items-center justify-center text-gray-500 italic">
-                        Sin datos para graficar.
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-gray-500 italic p-4 text-center">
+                        <svg class="w-12 h-12 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 19.172A4 4 0 0110 17h4a4 4 0 01.828 2.172L16 21h-2l-1-1-1 1H8l-1-1-1 1H4l2-2zM12 11V3m0 0a4 4 0 014 4v4a4 4 0 01-4-4z"></path></svg>
+                        <p class="text-lg">Sin datos para graficar en este periodo.</p>
                     </div>
                 @else
-                    <canvas id="graficoPrincipal" wire:ignore></canvas>
+                    <canvas id="graficoPrincipal" wire:ignore aria-live="polite" role="img" aria-label="Gráfico de postulaciones por estado"></canvas>
                 @endif
             </div>
         </div>
@@ -618,8 +642,11 @@
 
         const borderColores = colores.map(c => c.replace('0.8', '1'));
 
+        const chartType = type === 'pastel' ? 'pie' : 'bar';
+        console.log('Tipo de Chart.js a usar:', chartType);
+
         chart = new Chart(ctx, {
-            type: type === 'pastel' ? 'pie' : 'bar',
+            type: chartType,
             data: {
                 labels: Object.keys(data),
                 datasets: [{
@@ -653,12 +680,11 @@
             }
         });
 
-        console.log(`Gráfico ${type} actualizado`);
+        console.log(`Gráfico ${type} (${chartType}) actualizado correctamente`);
     }
 
-    // Verificación inicial
     document.addEventListener('DOMContentLoaded', () => {
-        console.log('OMContentLoaded');
+        console.log('DOMContentLoaded');
         
         if (typeof Chart === 'undefined') {
             console.error('Chart.js NO está cargado');
@@ -669,30 +695,33 @@
         const initialData = @json($grafico_data);
         const initialType = @json($grafico_tipo);
         console.log('Datos iniciales:', initialData);
+        console.log('Tipo inicial:', initialType);
         actualizarGrafico(initialData, initialType);
-    });
-
-    Livewire.on('dashboard-updated', (event) => {
-        console.log('Evento dashboard-updated recibido:', event);
-        actualizarGrafico(event.data, event.type);
-    });
-    
-    Livewire.on('grafico-actualizado', (event) => {
-        console.log('Evento grafico-actualizado recibido:', event);
-        console.log('Datos:', event.data);
-        console.log('Tipo:', event.tipo);
-        actualizarGrafico(event.data, event.tipo);
     });
 
     document.addEventListener('livewire:updated', () => {
         console.log('livewire:updated disparado');
         setTimeout(() => {
-            const initialData = @json($grafico_data);
-            const initialType = @json($grafico_tipo);
-            console.log('Datos después de update:', initialData);
-            console.log('Tipo después de update:', initialType);
-            actualizarGrafico(initialData, initialType);
-        }, 100);
+            const currentData = @json($grafico_data);
+            const currentType = @json($grafico_tipo);
+            console.log('Datos después de update:', currentData);
+            console.log('Tipo después de update:', currentType);
+            actualizarGrafico(currentData, currentType);
+        }, 50);
+    });
+
+    window.addEventListener('dashboard-updated', (event) => {
+        console.log('Evento dashboard-updated recibido:', event.detail);
+        if (event.detail && event.detail.data) {
+            actualizarGrafico(event.detail.data, event.detail.type);
+        }
+    });
+    
+    window.addEventListener('grafico-actualizado', (event) => {
+        console.log('Evento grafico-actualizado recibido:', event.detail);
+        if (event.detail && event.detail.data) {
+            actualizarGrafico(event.detail.data, event.detail.tipo);
+        }
     });
 </script>
 
