@@ -171,6 +171,7 @@
 
     @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
     <script>
         document.addEventListener('livewire:navigated', () => {
@@ -184,7 +185,82 @@
     </script>
     @endpush
 
+    {{-- DASHBOARD --}}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
 
+        {{-- Tasa de Aprobados vs Rechazados --}}
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200 lg:col-span-1 flex flex-col justify-between">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">✅ Tasa de Aprobados vs Rechazados</h3>
+            <div class="space-y-4">
+                @if($tasa_aprobados === 0 && $tasa_rechazados === 0 && ($fecha_inicio || $fecha_fin))
+                    <p class="text-gray-500 italic">Sin datos para el rango seleccionado.</p>
+                @else
+                    <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                        <span class="text-green-700 font-medium">Aprobados/Contratados</span>
+                        <span class="text-2xl font-extrabold text-green-800">{{ $tasa_aprobados }}%</span>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                        <span class="text-red-700 font-medium">Rechazados/Descartados</span>
+                        <span class="text-2xl font-extrabold text-red-800">{{ $tasa_rechazados }}%</span>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        {{-- Top 3 Fuentes Efectivas --}}
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200 lg:col-span-1">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">🏆 Top 3 Fuentes Efectivas (Contratados)</h3>
+            @if(count($top_fuentes_efectivas) === 0 && ($fecha_inicio || $fecha_fin))
+                <p class="text-gray-500 italic">Sin datos de contratados en el rango seleccionado.</p>
+            @else
+                <ol class="space-y-3">
+                    @foreach($top_fuentes_efectivas as $key => $f)
+                        <li class="flex justify-between items-center p-2 rounded-lg {{ $key === 0 ? 'bg-yellow-100 border-l-4 border-yellow-500' : 'bg-gray-50' }}">
+                            <span class="text-sm font-semibold text-gray-700">{{ $key + 1 }}. {{ $f['fuente'] }}</span>
+                            <div class="text-right">
+                                <span class="block text-lg font-bold text-gray-800">{{ $f['contratados'] }}</span>
+                                <span class="text-xs text-gray-500">({{ $f['aprobados'] }} Aprobados)</span>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
+        </div>
+
+
+        {{-- Gráfico Principal --}}
+        <div x-data="{ tipo: @entangle('grafico_tipo') }"
+            class="bg-white p-6 rounded-xl shadow border border-gray-200 lg:col-span-1 flex flex-col">
+            
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">📊 Postulaciones por Estado</h3>
+                
+                {{-- Toggle para cambiar el tipo de gráfico --}}
+                <div role="group" class="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-1">
+                    <button @click="$wire.cambiarTipoGrafico('barras')"
+                        :class="tipo === 'barras' ? 'bg-blue-600 text-white shadow' : 'text-gray-600 hover:bg-gray-100'"
+                        class="px-3 py-1 text-xs font-medium rounded-md transition duration-150">
+                        Barras
+                    </button>
+                    <button @click="$wire.cambiarTipoGrafico('pastel')"
+                        :class="tipo === 'pastel' ? 'bg-blue-600 text-white shadow' : 'text-gray-600 hover:bg-gray-100'"
+                        class="px-3 py-1 text-xs font-medium rounded-md transition duration-150">
+                        Pastel
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative flex-grow min-h-[300px]">
+                @if (empty($grafico_data))
+                    <div class="absolute inset-0 flex items-center justify-center text-gray-500 italic">
+                        Sin datos para graficar.
+                    </div>
+                @else
+                    <canvas id="graficoPrincipal" wire:ignore></canvas>
+                @endif
+            </div>
+        </div>
+    </div>
 
     {{-- Notificación --}}
     @if (session()->has('message'))
@@ -499,3 +575,124 @@
         });
     });
 </script>
+
+
+<script>
+    console.log('Script del gráfico cargado');
+    let chart = null;
+
+    function actualizarGrafico(data, type) {
+        console.log('Actualizando gráfico con:', { data, type });
+        console.log('Tipo recibido:', type, 'Tipo:', typeof type);
+        
+        const ctx = document.getElementById('graficoPrincipal');
+
+        if (!ctx) {
+            console.warn('Canvas #graficoPrincipal no encontrado');
+            return;
+        }
+
+        if (!type || (type !== 'barras' && type !== 'pastel')) {
+            console.warn('Tipo de gráfico inválido:', type);
+            type = 'barras'; 
+        }
+
+        if (chart !== null) {
+            chart.destroy();
+            chart = null;
+        }
+
+        if (!data || Object.keys(data).length === 0) {
+            console.warn('Sin datos para graficar');
+            return;
+        }
+
+        const colores = [
+            'rgba(59, 130, 246, 0.8)',
+            'rgba(34, 197, 94, 0.8)',
+            'rgba(239, 68, 68, 0.8)',
+            'rgba(251, 146, 60, 0.8)', 
+            'rgba(168, 85, 247, 0.8)',
+            'rgba(14, 165, 233, 0.8)',
+        ];
+
+        const borderColores = colores.map(c => c.replace('0.8', '1'));
+
+        chart = new Chart(ctx, {
+            type: type === 'pastel' ? 'pie' : 'bar',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    label: 'Postulaciones',
+                    data: Object.values(data),
+                    backgroundColor: colores,
+                    borderColor: borderColores,
+                    borderWidth: 2,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: type === 'pastel' ? 'right' : 'top',
+                    },
+                    title: {
+                        display: false
+                    }
+                },
+                scales: type === 'pastel' ? {} : {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        console.log(`Gráfico ${type} actualizado`);
+    }
+
+    // Verificación inicial
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('OMContentLoaded');
+        
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js NO está cargado');
+            return;
+        }
+        console.log('Chart.js disponible');
+        
+        const initialData = @json($grafico_data);
+        const initialType = @json($grafico_tipo);
+        console.log('Datos iniciales:', initialData);
+        actualizarGrafico(initialData, initialType);
+    });
+
+    Livewire.on('dashboard-updated', (event) => {
+        console.log('Evento dashboard-updated recibido:', event);
+        actualizarGrafico(event.data, event.type);
+    });
+    
+    Livewire.on('grafico-actualizado', (event) => {
+        console.log('Evento grafico-actualizado recibido:', event);
+        console.log('Datos:', event.data);
+        console.log('Tipo:', event.tipo);
+        actualizarGrafico(event.data, event.tipo);
+    });
+
+    document.addEventListener('livewire:updated', () => {
+        console.log('livewire:updated disparado');
+        setTimeout(() => {
+            const initialData = @json($grafico_data);
+            const initialType = @json($grafico_tipo);
+            console.log('Datos después de update:', initialData);
+            console.log('Tipo después de update:', initialType);
+            actualizarGrafico(initialData, initialType);
+        }, 100);
+    });
+</script>
+

@@ -35,6 +35,13 @@ class CrudPostulacion extends Component
     public $historial = [];
     public $postulanteSeleccionado = null;
 
+    // PROPIEDADES DEL DASHBOARD
+    public $tasa_aprobados = 0;
+    public $tasa_rechazados = 0;
+    public $top_fuentes_efectivas = [];
+    public $grafico_tipo = 'barras';
+    public $grafico_data = [];
+
     protected $rules = [
         'postulante_id' => 'required|exists:postulantes,id',
         'vacante_id' => 'required|exists:vacantes,id',
@@ -117,6 +124,8 @@ class CrudPostulacion extends Component
 
         $this->actualizarEstadoVacantes($postulacion);
 
+        $this->calcularDashboardMetricas(); 
+
         session()->flash('message', $isNew ? 'Postulación registrada correctamente.' : 'Postulación actualizada correctamente.');
         $this->resetCampos();
         $this->closeModal();
@@ -177,6 +186,8 @@ class CrudPostulacion extends Component
             }
         }
         
+        $this->calcularDashboardMetricas(); 
+
         session()->flash('message', 'Postulación eliminada correctamente.');
     }
 
@@ -186,6 +197,7 @@ class CrudPostulacion extends Component
             'filtro_postulante', 'filtro_vacantes', 'filtro_estado_id',
             'filtro_fuente_id', 'filtro_usuario_id', 'fecha_inicio', 'fecha_fin', 'filters'
         ]);
+        $this->buscar(); 
     }
 
     public function buscar()
@@ -199,6 +211,9 @@ class CrudPostulacion extends Component
             'fecha_inicio' => $this->fecha_inicio,
             'fecha_fin' => $this->fecha_fin,
         ];
+        $this->resetPage();
+        
+        $this->calcularDashboardMetricas();
     }
 
     public function exportarExcel()
@@ -235,7 +250,6 @@ class CrudPostulacion extends Component
     {
         $query = Postulacion::with(['postulante', 'vacante', 'estadoPostulacion', 'fuente', 'usuarioRegistro']);
 
-        // Filtro por postulante (nombre o DNI)
         if (!empty($this->filters['postulante'])) {
             $valor = $this->filters['postulante'];
             $query->whereHas('postulante', function ($q) use ($valor) {
@@ -271,8 +285,122 @@ class CrudPostulacion extends Component
         return $query;
     }
 
+    public function calcularDashboardMetricas()
+    {
+        $postulacionesFiltradas = $this->obtenerPostulacionesParaMetricas();
+        
+        $total = $postulacionesFiltradas->count();
+
+        $this->calcularTasaAprobadosRechazados($postulacionesFiltradas, $total);
+
+        $this->calcularTopFuentesEfectivas($postulacionesFiltradas);
+        
+        $this->calcularGraficoData($postulacionesFiltradas);
+        
+        // ** DISPATCH: Notifica al JavaScript para que actualice el Chart **
+        $this->dispatch('dashboard-updated', data: $this->grafico_data, type: $this->grafico_tipo);
+    }
+
+    private function obtenerPostulacionesParaMetricas()
+    {
+        return $this->consultarPostulaciones()->get(); 
+    }
+
+    private function calcularTasaAprobadosRechazados($postulaciones, $total)
+    {
+        if ($total === 0) {
+            $this->tasa_aprobados = 0;
+            $this->tasa_rechazados = 0;
+            return;
+        }
+
+        $aprobados = $postulaciones->filter(function ($p) {
+            return in_array($p->estadoPostulacion->nombre, ['Aprobado', 'Contratado']);
+        })->count();
+
+        $rechazados = $postulaciones->filter(function ($p) {
+            return in_array($p->estadoPostulacion->nombre, ['Rechazado', 'Descartado']);
+        })->count();
+
+        $this->tasa_aprobados = round(($aprobados / $total) * 100, 2);
+        $this->tasa_rechazados = round(($rechazados / $total) * 100, 2);
+    }
+
+    private function calcularTopFuentesEfectivas($postulaciones)
+    {
+        $contratados = $postulaciones->filter(function ($p) {
+            return $p->estadoPostulacion->nombre === 'Contratado';
+        });
+        
+        $agrupado = $contratados->groupBy('fuente.nombre')->map(function ($items, $nombreFuente) use ($postulaciones) {
+            
+            $contratadosCount = $items->count();
+            
+            $aprobadosCount = $postulaciones->filter(function($p) use ($nombreFuente) {
+                return $p->fuente->nombre === $nombreFuente && in_array($p->estadoPostulacion->nombre, ['Aprobado', 'Contratado']);
+            })->count();
+
+            return [
+                'fuente' => $nombreFuente,
+                'contratados' => $contratadosCount,
+                'aprobados' => $aprobadosCount,
+            ];
+        });
+
+        $this->top_fuentes_efectivas = $agrupado->sortByDesc('contratados')
+                                            ->sortByDesc('aprobados')
+                                            ->sortBy('fuente')
+                                            ->take(3)
+                                            ->values()
+                                            ->toArray();
+    }
+
+    public function calcularGraficoData($postulaciones)
+    {
+        if ($postulaciones instanceof \Illuminate\Database\Eloquent\Builder) {
+            $postulaciones = $postulaciones->get();
+        }
+        
+        $conteoPorEstado = $postulaciones->groupBy('estadoPostulacion.nombre')
+            ->map(fn($item) => $item->count())
+            ->sortDesc()
+            ->toArray();
+
+        $this->grafico_data = $conteoPorEstado;
+        
+        $this->dispatch('grafico-actualizado', data: $this->grafico_data, tipo: $this->grafico_tipo);
+    }
+
+    public function cambiarTipoGrafico(string $tipo)
+    {
+        if (!in_array($tipo, ['barras', 'pastel'])) {
+            return;
+        }
+        
+        $this->grafico_tipo = $tipo;
+        
+        $this->dispatch('grafico-actualizado', data: $this->grafico_data, tipo: $this->grafico_tipo);
+    }
+
     public function render()
     {
+        // ** Inicialización para la PRIMERA carga **
+        if (empty($this->filters)) {
+            $this->filters = [
+                'postulante' => $this->filtro_postulante,
+                'vacantes' => $this->filtro_vacantes,
+                'estado_postulacion_id' => $this->filtro_estado_id,
+                'fuente_id' => $this->filtro_fuente_id,
+                'usuario_id' => $this->filtro_usuario_id,
+                'fecha_inicio' => $this->fecha_inicio,
+                'fecha_fin' => $this->fecha_fin,
+            ];
+            $this->calcularDashboardMetricas(); 
+        }
+
+        $todasPostulaciones = $this->consultarPostulaciones()->get();
+        $this->calcularGraficoData($todasPostulaciones);
+
         $postulaciones = $this->consultarPostulaciones()
             ->orderByDesc('id')
             ->paginate(10);
@@ -296,10 +424,5 @@ class CrudPostulacion extends Component
             'fuentes' => FuenteReclutamiento::activos()->orderBy('nombre')->get(),
             'usuarios' => Usuario::activos()->orderBy('nombre')->get(),
         ]);
-    }
-
-    public function abrirDocumentos($postulacionId)
-    {
-        return redirect()->route('reclutamiento.postulaciones.documentos', $postulacionId);
     }
 }
