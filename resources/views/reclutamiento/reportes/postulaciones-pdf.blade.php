@@ -10,32 +10,41 @@
             color: #333;
             margin: 20px;
         }
-
-        /* Encabezado */
         .header {
-            text-align: center;
-            border-bottom: 3px solid #0d6efd;
+            display: flex;
+            align-items: center;
+            justify-content: center; 
+            border-bottom: 3px solid #7B241C;
             padding-bottom: 8px;
             margin-bottom: 15px;
+            width: 100%;
         }
-        .header h1 {
+        .header img {
+            max-width: 120px;
+            height: auto;
+            margin-right: 20px; 
+        }
+        .header-text {
+            text-align: center;
+        }
+        .header-text .title {
             margin: 0;
             font-size: 20px;
-            color: #0d6efd;
+            color: #7B241C;
+            font-weight: bold;
         }
-        .header p {
+        .header-text .sub-title {
             margin: 4px 0 0;
             font-size: 11px;
-            color: #555;
+            color: #A86C32;
         }
-
+        
         .table-container {
             display: flex;
             justify-content: center;
             overflow-x: auto;
         }
 
-        /* Tabla */
         table {
             width: 95%;
             border-collapse: collapse;
@@ -51,7 +60,7 @@
         }
 
         th {
-            background-color: #0d6efd;
+            background-color: #7B241C;
             color: white;
             font-weight: bold;
             text-transform: uppercase;
@@ -63,29 +72,29 @@
         }
 
         tr:hover td {
-            background-color: #e9f3ff;
+            background-color: #fceceb;
         }
 
         /* Ajuste de anchos específicos */
-        th:nth-child(1) { width: 4%; }   /* ID */
-        th:nth-child(2) { width: 15%; }  /* Postulante */
-        th:nth-child(3) { width: 10%; }  /* DNI */
-        th:nth-child(4) { width: 14%; }  /* Vacante */
-        th:nth-child(5) { width: 10%; }  /* Estado */
-        th:nth-child(6) { width: 12%; }  /* Fuente */
-        th:nth-child(7) { width: 12%; }  /* Responsable */
-        th:nth-child(8) { width: 10%; }  /* Fecha */
-        th:nth-child(9) { width: 13%; }  /* Observaciones */
+        th:nth-child(1) { width: 4%; }   /* ID */
+        th:nth-child(2) { width: 15%; }  /* Postulante */
+        th:nth-child(3) { width: 10%; }  /* DNI */
+        th:nth-child(4) { width: 14%; }  /* Vacante */
+        th:nth-child(5) { width: 10%; }  /* Estado */
+        th:nth-child(6) { width: 12%; }  /* Fuente */
+        th:nth-child(7) { width: 12%; }  /* Responsable */
+        th:nth-child(8) { width: 10%; }  /* Fecha */
+        th:nth-child(9) { width: 13%; }  /* Observaciones */
 
-        /* Pie de página */
         .footer {
             position: fixed;
             bottom: 10px;
             left: 0;
             right: 0;
-            text-align: center;
+            text-align: center; 
             font-size: 10px;
             color: #666;
+            width: 100%;
         }
 
         @media screen and (max-width: 768px) {
@@ -99,18 +108,25 @@
             th, td {
                 padding: 4px 6px;
             }
-            .header h1 {
+            .header img {
+                max-width: 90px;
+            }
+            .header-text .title {
                 font-size: 16px;
             }
         }
     </style>
 </head>
 <body>
+    
     <div class="header">
-        <h1>Reporte de Postulaciones</h1>
-        <p>Generado el {{ now()->format('d/m/Y H:i') }}</p>
+        <img src="{{ public_path('img/logo.png') }}" alt="Logo Empresa Elías Capellán"> 
+        <div class="header-text">
+            <div class="title">REPORTE DE POSTULACIONES</div>
+            <div class="sub-title">Generado Automáticamente por el Sistema</div>
+        </div>
     </div>
-
+    
     <div class="table-container">
         <table>
             <thead>
@@ -145,7 +161,7 @@
     </div>
 
     <div class="footer">
-        &copy; {{ date('Y') }} Capellán ERP — Reporte generado 
+        &copy; {{ date('Y') }} Elías Capellán ERP — Reporte generado el {{ now()->format('d/m/Y H:i') }}
     </div>
 </body>
 </html>

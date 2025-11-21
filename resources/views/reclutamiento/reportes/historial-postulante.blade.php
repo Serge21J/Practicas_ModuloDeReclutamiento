@@ -4,17 +4,18 @@
     <meta charset="UTF-8">
     <title>Historial del Postulante</title>
     <style>
+        :root {
+            --primary-color: #7B241C;
+            --secondary-color: #E9ECEF;
+            --accent-color: #A86C32;
+        }
+        
         body {
             font-family: "DejaVu Sans", sans-serif; 
             font-size: 11.5px;
             color: #333;
             margin: 30px;
             line-height: 1.4;
-        }
-
-        :root {
-            --primary-color: #074B9A;
-            --secondary-color: #E9ECEF;
         }
 
         h1 {
@@ -33,22 +34,45 @@
         }
 
         .header {
-            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             border-bottom: 4px solid var(--primary-color);
             padding-bottom: 15px;
             margin-bottom: 25px;
+            width: 100%;
         }
         
-        .header p {
+        .header img {
+            max-width: 120px;
+            height: auto;
+            margin-right: 20px; 
+        }
+
+        .header-text {
+            text-align: center;
+        }
+
+        .header-text .title {
+            margin: 0;
+            font-size: 24px;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .header-text .sub-title {
             font-size: 11px;
-            color: #6c757d; 
+            color: var(--accent-color); 
             margin: 5px 0 0 0;
+        }
+
+        .header h1, .header p {
+            display: none;
         }
 
         .section {
             margin-top: 25px;
         }
-
         table {
             width: 100%;
             border-collapse: collapse;
@@ -77,6 +101,7 @@
             background-color: var(--secondary-color);
         }
         
+        /* Estilos para tablas */
         td table {
             margin: 0;
             border: none;
@@ -92,9 +117,9 @@
         }
         
         td table thead tr {
-            background-color: #6c757d;
+            background-color: #999;
         }
-
+        
         .datos-personales tr th {
             width: 15%;
             background-color: var(--secondary-color);
@@ -103,6 +128,7 @@
             border-color: #dee2e6;
         }
         
+        /* --- Lista de Documentos --- */
         .documentos-list {
             list-style-type: none;
             padding-left: 10px;
@@ -123,21 +149,33 @@
             margin-left: -1em;
         }
 
+        /* --- Pie de Página --- */
         .footer {
+            position: fixed; 
+            bottom: 15px;
+            left: 0;
+            right: 0;
+            
             text-align: center;
             font-size: 9px;
             color: #666;
             margin-top: 40px;
             border-top: 1px dashed #ccc;
             padding-top: 5px;
+            width: 100%;
         }
     </style>
 </head>
 <body>
+    
     <div class="header">
-        <h1>Historial del Postulante</h1>
-        <p>Generado el {{ now()->format('d/m/Y H:i') }}</p>
+        <img src="{{ public_path('img/logo.png') }}" alt="Logo Empresa Elías Capellán"> 
+        <div class="header-text">
+            <div class="title">HISTORIAL DETALLADO DEL POSTULANTE</div>
+            <div class="sub-title">Generado Automáticamente por el Sistema</div>
+        </div>
     </div>
+    
 
     <h2><span role="img" aria-label="icono de usuario"> </span> Datos Personales</h2>
     <table class="datos-personales">
@@ -228,7 +266,7 @@
         </table>
     </div>
 
-    @if ($observaciones->isNotEmpty())
+    @if (isset($observaciones) && $observaciones->isNotEmpty())
         <div class="section">
             <h2><span role="img" aria-label="icono de nota"> </span> Observaciones Registradas</h2>
             <table>
@@ -269,7 +307,7 @@
     @endif
 
     <div class="footer">
-        &copy; {{ date('Y') }} Capellán ERP — Historial generado automáticamente.
+        &copy; {{ date('Y') }} Elías Capellán ERP — Historial generado el {{ now()->format('d/m/Y H:i') }}
     </div>
 </body>
 </html>
