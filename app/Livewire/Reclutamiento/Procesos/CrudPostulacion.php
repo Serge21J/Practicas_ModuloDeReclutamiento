@@ -124,6 +124,7 @@ class CrudPostulacion extends Component
         );
 
         $this->actualizarEstadoVacantes($postulacion);
+        $this->actualizarVacantesOcupadas($postulacion);
 
         $this->calcularDashboardMetricas(); 
 
@@ -134,25 +135,72 @@ class CrudPostulacion extends Component
 
     private function actualizarEstadoVacantes($postulacion)
     {
+        $nuevoEstado = $postulacion->estado_postulacion_id;
+        $nuevoOcupa = in_array($nuevoEstado, [2, 4, 5]);
+
+        $estadoAnterior = $postulacion->getOriginal('estado_postulacion_id');
+        $ocupabaAntes = $estadoAnterior ? in_array($estadoAnterior, [2, 4, 5]) : false;
+
         $vacante = $postulacion->vacante()->lockForUpdate()->first();
-        
+
         if ($vacante) {
+            if ($nuevoOcupa && !$ocupabaAntes) {
+                $vacante->vacantes_ocupadas = min(
+                    $vacante->vacantes_ocupadas + 1,
+                    $vacante->cantidad_vacantes
+                );
+            }
+
+            if ($ocupabaAntes && !$nuevoOcupa) {
+                $vacante->vacantes_ocupadas = max(
+                    $vacante->vacantes_ocupadas - 1,
+                    0
+                );
+            }
+
+            $vacante->save();
+
             if ($vacante->vacantes_ocupadas >= $vacante->cantidad_vacantes && $vacante->estado != 2) {
                 $vacante->update(['estado' => 2]); // Cerrada
             } elseif ($vacante->vacantes_ocupadas < $vacante->cantidad_vacantes && $vacante->estado == 2) {
                 $vacante->update(['estado' => 1]); // Activa
             }
         }
-        
+
         if ($postulacion->wasChanged('vacante_id') && $postulacion->getOriginal('vacante_id')) {
-            $vacanteAnterior = Vacante::lockForUpdate()->find($postulacion->getOriginal('vacante_id'));
-            
+
+            $vacanteAnterior = Vacante::lockForUpdate()->find(
+                $postulacion->getOriginal('vacante_id')
+            );
+
             if ($vacanteAnterior) {
-                if ($vacanteAnterior->vacantes_ocupadas < $vacanteAnterior->cantidad_vacantes && $vacanteAnterior->estado == 2) {
+                if ($ocupabaAntes) {
+                    $vacanteAnterior->vacantes_ocupadas =
+                        max($vacanteAnterior->vacantes_ocupadas - 1, 0);
+                    $vacanteAnterior->save();
+                }
+
+                if (
+                    $vacanteAnterior->vacantes_ocupadas < $vacanteAnterior->cantidad_vacantes &&
+                    $vacanteAnterior->estado == 2
+                ) {
                     $vacanteAnterior->update(['estado' => 1]);
                 }
             }
         }
+    }
+
+    private function actualizarVacantesOcupadas($postulacion)
+    {
+        $vacante = $postulacion->vacante;
+
+        if (!$vacante) return;
+
+        $ocupadas = Postulacion::where('vacante_id', $vacante->id)
+            ->whereIn('estado_postulacion_id', [2, 4, 5]) // Evaluado o Aprobado o Contratado
+            ->count();
+
+        $vacante->update(['vacantes_ocupadas' => $ocupadas]);
     }
 
     public function editar($id)
@@ -188,6 +236,8 @@ class CrudPostulacion extends Component
         }
         
         $this->calcularDashboardMetricas(); 
+        $this->actualizarVacantesOcupadas($postulacion);
+
 
         session()->flash('message', 'Postulación eliminada correctamente.');
     }
