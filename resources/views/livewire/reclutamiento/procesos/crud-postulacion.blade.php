@@ -505,7 +505,7 @@
                         <select wire:model="vacante_id"
                             class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
                             <option value="">Seleccione...</option>
-                            @foreach($vacantes as $v)
+                            @foreach($vacantesActivas as $v)
                                 @php
                                     $disponibles = $v->cantidad_vacantes - $v->vacantes_ocupadas;
                                 @endphp

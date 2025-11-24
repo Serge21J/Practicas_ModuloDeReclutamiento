@@ -469,12 +469,13 @@ class CrudPostulacion extends Component
             ->paginate(10);
 
         $vacantesAgrupadas = Vacante::select('id', 'cargo')
-            ->where('estado', 1)
             ->orderBy('cargo')
             ->get()
             ->groupBy('cargo');
 
-        $vacantes = Vacante::where('estado', 1)
+        $vacantes = Vacante::orderBy('cargo')->get();
+
+        $vacantesActivas = Vacante::where('estado', 1)
             ->orderBy('cargo')
             ->get();
 
@@ -483,6 +484,7 @@ class CrudPostulacion extends Component
             'postulantes' => Postulante::where('estado', 1)->orderBy('nombre')->get(),
             'vacantesAgrupadas' => $vacantesAgrupadas,
             'vacantes' => $vacantes,
+            'vacantesActivas' => Vacante::where('estado', 1)->orderBy('cargo')->get(),
             'estados' => EstadoPostulacion::activos()->orderBy('nombre')->get(),
             'fuentes' => FuenteReclutamiento::activos()->orderBy('nombre')->get(),
             'usuarios' => Usuario::activos()->orderBy('nombre')->get(),
