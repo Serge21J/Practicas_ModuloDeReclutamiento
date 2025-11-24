@@ -60,6 +60,7 @@ class CrudPostulacion extends Component
         'usuario_id.required' => 'Debe seleccionar el usuario que registra la postulación.',
         'fecha_postulacion.required' => 'Debe indicar la fecha de postulación.',
     ];
+    
 
     public function openModal()
     {
@@ -215,6 +216,12 @@ class CrudPostulacion extends Component
         
         $this->calcularDashboardMetricas();
     }
+
+    public function abrirDocumentos($postulacionId)
+    {
+        return redirect()->route('reclutamiento.postulaciones.documentos', $postulacionId);
+    }
+
 
     public function exportarExcel()
     {

@@ -64,51 +64,78 @@
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
             </div>
 
-            {{-- Vacantes (Selección múltiple) --}}
-            <div x-data="{ open: false, selectedCount: 0 }" x-init="$watch('filtro_vacantes', value => selectedCount = value.length)">
+            {{-- Vacantes --}}
+            <div x-data="{ 
+                    open: false, 
+                    get selectedCount() { 
+                        return @js($filtro_vacantes).length 
+                    } 
+                }"
+                @click.away="open = false"
+                class="relative">
+                
                 <label for="vacantes" class="block text-sm font-medium text-gray-700 mb-1">Vacantes</label>
 
                 {{-- Botón Desplegable --}}
-                <button @click="open = !open" type="button"
+                <button @click="open = !open" 
+                    type="button" 
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white text-gray-700
                         focus:ring-indigo-500 focus:border-indigo-500 flex justify-between items-center transition ease-in-out duration-150">
                     <span class="truncate">
-                        <template x-if="selectedCount === 0">Seleccionar vacantes</template>
-                        <template x-if="selectedCount === 1" x-text="'1 vacante seleccionada'"></template>
-                        <template x-if="selectedCount > 1" x-text="selectedCount + ' vacantes seleccionadas'"></template>
+                        <template x-if="selectedCount === 0">
+                            <span>Seleccionar vacantes</span>
+                        </template>
+                        <template x-if="selectedCount === 1">
+                            <span>1 vacante seleccionada</span>
+                        </template>
+                        <template x-if="selectedCount > 1">
+                            <span x-text="`${selectedCount} vacantes seleccionadas`"></span>
+                        </template>
                     </span>
-                    <svg class="h-5 w-5 ml-2 -mr-1" viewBox="0 0 20 20" fill="currentColor">
+                    <svg class="h-5 w-5 ml-2 -mr-1 transition-transform" 
+                        :class="{'rotate-180': open}"
+                        viewBox="0 0 20 20" 
+                        fill="currentColor">
                         <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
                     </svg>
                 </button>
 
                 {{-- Contenido Desplegable --}}
-                <div x-show="open" @click.outside="open = false"
-                    class="absolute z-10 mt-1 w-64 bg-white rounded-lg shadow-xl border border-gray-200 overflow-y-auto"
-                    style="max-height: 200px; display: none;"
-                    >
+                <div x-show="open" 
+                    x-transition:enter="transition ease-out duration-100"
+                    x-transition:enter-start="opacity-0 scale-95"
+                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:leave="transition ease-in duration-75"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-95"
+                    class="absolute z-10 mt-1 w-full bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden"
+                    style="display: none;">
                     
-                    {{-- Opción para deseleccionar todo --}}
-                    <div class="p-2 border-b border-gray-100">
-                        <label class="flex items-center space-x-2 text-sm text-indigo-600 hover:text-indigo-800 cursor-pointer">
-                            <input type="checkbox"
-                                @click="$wire.set('filtro_vacantes', [])"
-                                :checked="$wire.get('filtro_vacantes').length === 0"
-                                class="rounded text-indigo-600 focus:ring-indigo-500" />
-                            <span>Limpiar selección</span>
-                        </label>
-                    </div>
-
-                    {{-- Opciones de Vacantes --}}
-                    @foreach($vacantesAgrupadas as $nombre => $grupo)
-                        <div class="p-2 hover:bg-gray-50">
-                            <label class="flex items-center space-x-2 text-sm text-gray-700 cursor-pointer">
-                                <input type="checkbox" value="{{ $nombre }}" wire:model.live="filtro_vacantes"
-                                    class="rounded text-indigo-600 focus:ring-indigo-500 border-gray-300" />
-                                <span>{{ $nombre }} ({{ count($grupo) }} aperturas)</span>
+                    <div class="max-h-60 overflow-y-auto">
+                        {{-- Opción para deseleccionar todo --}}
+                        <div class="sticky top-0 bg-gray-50 p-2 border-b border-gray-200 z-10">
+                            <label class="flex items-center space-x-2 text-sm text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                                <input type="checkbox"
+                                    wire:click="$set('filtro_vacantes', [])"
+                                    {{ empty($filtro_vacantes) ? 'checked' : '' }}
+                                    class="rounded text-indigo-600 focus:ring-indigo-500" />
+                                <span class="font-medium">Limpiar selección</span>
                             </label>
                         </div>
-                    @endforeach
+
+                        {{-- Opciones de Vacantes --}}
+                        @foreach($vacantesAgrupadas as $nombre => $grupo)
+                            <div class="p-2 hover:bg-gray-50 transition-colors">
+                                <label class="flex items-center space-x-2 text-sm text-gray-700 cursor-pointer">
+                                    <input type="checkbox" 
+                                        value="{{ $nombre }}" 
+                                        wire:model.live="filtro_vacantes"
+                                        class="rounded text-indigo-600 focus:ring-indigo-500 border-gray-300" />
+                                    <span>{{ $nombre }} <span class="text-gray-500">({{ count($grupo) }} aperturas)</span></span>
+                                </label>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             </div>
 
@@ -168,22 +195,6 @@
             </button>
         </div>
     </div>
-
-    @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
-    <script>
-        document.addEventListener('livewire:navigated', () => {
-            new Choices('#vacantes', {
-                removeItemButton: true,
-                searchEnabled: true,
-                placeholderValue: 'Selecciona una o varias vacantes',
-                noResultsText: 'No se encontraron vacantes',
-            });
-        });
-    </script>
-    @endpush
 
     {{-- DASHBOARD --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
@@ -573,6 +584,11 @@
     @endif
 </div>
 
+@push('scripts')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         flatpickr("#rango_fecha", {
@@ -724,4 +740,4 @@
         }
     });
 </script>
-
+@endpush
