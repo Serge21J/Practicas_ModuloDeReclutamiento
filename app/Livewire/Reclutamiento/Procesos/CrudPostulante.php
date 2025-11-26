@@ -81,46 +81,67 @@ class CrudPostulante extends Component
         $this->resetErrorBag();
     }
 
-    // Reglas de validación
     protected function rules()
     {
+        $hoy = now()->toDateString();
+        $mayorDeEdad = now()->subYears(18)->toDateString();
+        $edadMaxima = now()->subYears(100)->toDateString();
+
         return [
             'nombre' => ['required', 'regex:/^[\pL\s]+$/u', 'min:3', 'max:100'],
             'apellido' => ['required', 'regex:/^[\pL\s]+$/u', 'min:3', 'max:100'],
+
             'dni' => [
                 'required',
                 'digits:8',
                 Rule::unique('postulantes', 'dni')->ignore($this->postulante_id),
             ],
+
             'email' => [
                 'required',
                 'email',
                 Rule::unique('postulantes', 'email')->ignore($this->postulante_id),
             ],
+
             'telefono' => ['required', 'digits_between:7,15'],
+
             'direccion' => ['required', 'string', 'min:5', 'max:150'],
-            'fecha_nacimiento' => ['required', 'date'],
+
+            'fecha_nacimiento' => [
+                'required',
+                'date',
+                "before_or_equal:$mayorDeEdad",
+                "after_or_equal:$edadMaxima",
+            ],
         ];
     }
 
     protected $messages = [
-        'nombre.required' => 'El nombre es obligatorio.',
-        'nombre.regex' => 'El nombre solo puede contener letras.',
-        'apellido.required' => 'El apellido es obligatorio.',
-        'apellido.regex' => 'El apellido solo puede contener letras.',
-        'dni.required' => 'El DNI es obligatorio.',
-        'dni.digits' => 'El DNI debe tener 8 dígitos.',
-        'dni.unique' => 'El DNI ya está registrado.',
-        'email.required' => 'El correo es obligatorio.',
-        'email.email' => 'Debe ingresar un correo válido.',
-        'email.unique' => 'El correo ya está registrado.',
-        'telefono.required' => 'El teléfono es obligatorio.',
-        'telefono.digits_between' => 'El teléfono debe tener entre 7 y 15 dígitos.',
-        'direccion.required' => 'La dirección es obligatoria.',
-        'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
+    'nombre.required' => 'El nombre es obligatorio.',
+    'nombre.regex' => 'El nombre solo puede contener letras.',
+
+    'apellido.required' => 'El apellido es obligatorio.',
+    'apellido.regex' => 'El apellido solo puede contener letras.',
+
+    'dni.required' => 'El DNI es obligatorio.',
+    'dni.digits' => 'El DNI debe tener 8 dígitos.',
+    'dni.unique' => 'El DNI ya está registrado.',
+
+    'email.required' => 'El correo es obligatorio.',
+    'email.email' => 'Debe ingresar un correo válido.',
+    'email.unique' => 'El correo ya está registrado.',
+
+    'telefono.required' => 'El teléfono es obligatorio.',
+    'telefono.digits_between' => 'El teléfono debe tener entre 7 y 15 dígitos.',
+
+    'direccion.required' => 'La dirección es obligatoria.',
+
+    'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
+    'fecha_nacimiento.date' => 'Debe ingresar una fecha válida.',
+    'fecha_nacimiento.before_or_equal' => 'El postulante debe tener al menos 18 años para poder trabajar.',
+    'fecha_nacimiento.after_or_equal' => 'La fecha de nacimiento es demasiado antigua. Ingrese una fecha realista.',
     ];
 
-    // Guardar
     public function save()
     {
         $this->validate();
@@ -165,7 +186,6 @@ class CrudPostulante extends Component
         $this->isModalOpen = true;
     }
 
-    // Eliminar
     public function delete($id)
     {
         $postulante = Postulante::findOrFail($id);

@@ -57,12 +57,40 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
             {{-- Postulante (por nombre o DNI) --}}
-            <div>
-                <label for="postulante" class="block text-sm font-medium text-gray-700 mb-1">Postulante (DNI o nombre)</label>
-                <input type="text" id="postulante" wire:model.defer="filtro_postulante"
+            <div class="relative">
+                <label for="postulante" class="block text-sm font-medium text-gray-700 mb-1">
+                    Postulante (DNI o nombre)
+                </label>
+
+                <input
+                    type="text"
+                    id="postulante"
+                    wire:model.debounce.300ms="filtro_postulante"
                     placeholder="Buscar por DNI o nombre"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                    autocomplete="off"
+                >
+
+                {{-- Dropdown de sugerencias --}}
+                @if($sugerenciasPostulantes->isNotEmpty())
+                    <ul class="absolute z-50 w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1">
+                        @foreach($sugerenciasPostulantes as $item)
+                            <li
+                                wire:click="seleccionarPostulante({{ $item->id }})"
+                                class="px-4 py-2 text-sm hover:bg-indigo-100 cursor-pointer"
+                            >
+                                <span class="font-semibold">
+                                    {{ $item->nombre }} {{ $item->apellido }}
+                                </span>
+                                <span class="text-gray-500">
+                                    - {{ $item->dni }}
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
+
 
             {{-- Vacantes --}}
             <div x-data="{ 

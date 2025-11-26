@@ -33,6 +33,17 @@ class FormDocumento extends Component
         'descripcion' => 'nullable|string|max:255',
     ];
 
+    protected $messages = [
+        'tipo_documento_postulante_id.required' => 'El tipo de documento es obligatorio.',
+        'tipo_documento_postulante_id.exists' => 'El tipo de documento seleccionado no es válido.',
+        'archivo.required' => 'El archivo es obligatorio.',
+        'archivo.file' => 'El archivo debe ser un archivo válido.',
+        'archivo.max' => 'El archivo no debe superar los 5 MB.',
+        'archivo.mimes' => 'El archivo debe ser un PDF, JPG, JPEG o PNG.',
+        'descripcion.string' => 'La descripción debe ser una cadena de texto.',
+        'descripcion.max' => 'La descripción no debe superar los 255 caracteres.',
+    ];
+
     protected $paginationTheme = 'tailwind';
 
     public function mount($postulacion)

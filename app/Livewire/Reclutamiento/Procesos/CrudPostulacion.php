@@ -23,6 +23,7 @@ class CrudPostulacion extends Component
     public $fuente_id, $usuario_id, $fecha_postulacion, $observaciones;
 
     public $filtro_postulante = '';
+    public $sugerenciasPostulantes;
     public $filtro_vacantes = [];
     public $filtro_estado_id = '';
     public $filtro_fuente_id = '';
@@ -60,7 +61,11 @@ class CrudPostulacion extends Component
         'usuario_id.required' => 'Debe seleccionar el usuario que registra la postulación.',
         'fecha_postulacion.required' => 'Debe indicar la fecha de postulación.',
     ];
-    
+
+    public function mount()
+    {
+        $this->sugerenciasPostulantes = collect();
+    }
 
     public function openModal()
     {
@@ -203,6 +208,47 @@ class CrudPostulacion extends Component
         $vacante->update(['vacantes_ocupadas' => $ocupadas]);
     }
 
+    public function updatedFiltroPostulante($value)
+    {
+        $value = trim($value);
+
+        if (strlen($value) < 2) {
+            $this->sugerenciasPostulantes = collect();
+            return;
+        }
+        if (is_numeric($value)) {
+            $this->sugerenciasPostulantes = Postulante::where('estado', 1)
+                ->where('dni', 'like', "%$value%")
+                ->orderBy('dni')
+                ->limit(8)
+                ->get();
+        }
+        else {
+            $this->sugerenciasPostulantes = Postulante::where('estado', 1)
+                ->where(function ($q) use ($value) {
+                    $q->where('nombre', 'like', "%$value%")
+                    ->orWhere('apellido', 'like', "%$value%");
+                })
+                ->orderBy('nombre')
+                ->limit(8)
+                ->get();
+        }
+    }
+
+    public function seleccionarPostulante($id)
+    {
+        $postulante = Postulante::find($id);
+
+        if ($postulante) {
+            $this->postulante_id = $postulante->id;
+
+            $this->filtro_postulante = $postulante->nombre . ' ' . $postulante->apellido;
+        }
+
+        $this->sugerenciasPostulantes = collect();
+    }
+
+
     public function editar($id)
     {
         $p = Postulacion::findOrFail($id);
@@ -309,9 +355,11 @@ class CrudPostulacion extends Component
 
         if (!empty($this->filters['postulante'])) {
             $valor = $this->filters['postulante'];
+
             $query->whereHas('postulante', function ($q) use ($valor) {
                 $q->where('nombre', 'like', "%$valor%")
-                    ->orWhere('dni', 'like', "%$valor%");
+                ->orWhere('apellido', 'like', "%$valor%")
+                ->orWhere('dni', 'like', "%$valor%");
             });
         }
 
@@ -481,7 +529,7 @@ class CrudPostulacion extends Component
 
         return view('livewire.reclutamiento.procesos.crud-postulacion', [
             'postulaciones' => $postulaciones,
-            'postulantes' => Postulante::where('estado', 1)->orderBy('nombre')->get(),
+            //'postulantes' => Postulante::where('estado', 1)->orderBy('nombre')->get(),
             'vacantesAgrupadas' => $vacantesAgrupadas,
             'vacantes' => $vacantes,
             'vacantesActivas' => Vacante::where('estado', 1)->orderBy('cargo')->get(),
