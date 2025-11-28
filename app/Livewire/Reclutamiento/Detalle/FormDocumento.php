@@ -38,7 +38,7 @@ class FormDocumento extends Component
         'tipo_documento_postulante_id.exists' => 'El tipo de documento seleccionado no es válido.',
         'archivo.required' => 'El archivo es obligatorio.',
         'archivo.file' => 'El archivo debe ser un archivo válido.',
-        'archivo.max' => 'El archivo no debe superar los 5 MB.',
+        'archivo.max' => 'El archivo no debe superar los 10 MB.',
         'archivo.mimes' => 'El archivo debe ser un PDF, JPG, JPEG o PNG.',
         'descripcion.string' => 'La descripción debe ser una cadena de texto.',
         'descripcion.max' => 'La descripción no debe superar los 255 caracteres.',
@@ -66,7 +66,23 @@ class FormDocumento extends Component
         $this->editMode = false;
     }
 
-    // Editar documento
+    private function getCarpetaPostulante()
+    {
+        $nombre   = $this->postulante->nombre ?? '';
+        $apellido = $this->postulante->apellido ?? '';
+
+        $carpeta = trim($nombre . ' ' . $apellido);
+
+        if ($carpeta === '') {
+            $carpeta = 'postulante_' . $this->postulante->id;
+        }
+
+        $carpeta = preg_replace('/[^A-Za-z0-9\- ]/', '', $carpeta);
+        $carpeta = str_replace(' ', '_', $carpeta);
+
+        return $carpeta;
+    }
+
     public function editar($id)
     {
         $documento = DocumentoPostulante::findOrFail($id);
@@ -80,19 +96,30 @@ class FormDocumento extends Component
         $this->isModalOpen = true;
     }
 
-    // Guardar o actualizar documento
     public function save()
     {
         $this->validate();
 
+        $nombreCarpeta = $this->getCarpetaPostulante();
+        $rutaBase = "documentos_postulantes/$nombreCarpeta";
+
+        if (!Storage::disk('public')->exists($rutaBase)) {
+            Storage::disk('public')->makeDirectory($rutaBase);
+        }
+
+        // EDITAR
         if ($this->editMode && $this->documento_id) {
+
             $documento = DocumentoPostulante::findOrFail($this->documento_id);
-            
+
             if ($this->archivo) {
                 if (Storage::disk('public')->exists($documento->archivo)) {
                     Storage::disk('public')->delete($documento->archivo);
                 }
-                $path = $this->archivo->store('documentos_postulantes', 'public');
+
+                $nombreArchivo = $this->archivo->getClientOriginalName();
+                $path = $this->archivo->storeAs($rutaBase, $nombreArchivo, 'public');
+
                 $documento->archivo = $path;
             }
 
@@ -102,14 +129,18 @@ class FormDocumento extends Component
                 'fecha_subida' => now(),
             ]);
 
-            session()->flash('success', ' Documento actualizado correctamente.');
-        } else {
-            
+            session()->flash('success', 'Documento actualizado correctamente.');
+
+        } 
+        // CREAR
+        else {
+
             $this->validate([
                 'archivo' => 'required|file|max:10240|mimes:pdf,jpg,jpeg,png',
             ]);
 
-            $path = $this->archivo->store('documentos_postulantes', 'public');
+            $nombreArchivo = $this->archivo->getClientOriginalName();
+            $path = $this->archivo->storeAs($rutaBase, $nombreArchivo, 'public');
 
             DocumentoPostulante::create([
                 'postulante_id' => $this->postulante->id,
@@ -119,13 +150,12 @@ class FormDocumento extends Component
                 'fecha_subida' => now(),
             ]);
 
-            session()->flash('success', ' Documento subido correctamente.');
+            session()->flash('success', 'Documento subido correctamente.');
         }
 
         $this->closeModal();
     }
 
-    // Eliminar documento
     public function eliminar($id)
     {
         $documento = DocumentoPostulante::findOrFail($id);
@@ -135,10 +165,9 @@ class FormDocumento extends Component
         }
 
         $documento->delete();
-        session()->flash('success', ' Documento eliminado correctamente.');
+        session()->flash('success', 'Documento eliminado correctamente.');
     }
 
-    // Descargar documento
     public function descargar($id)
     {
         return redirect()->route('reclutamiento.documentos.descargar', $id);
