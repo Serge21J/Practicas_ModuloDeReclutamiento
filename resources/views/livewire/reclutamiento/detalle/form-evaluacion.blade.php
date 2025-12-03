@@ -103,7 +103,29 @@
                                 {{ \Carbon\Carbon::parse($item->fecha)->format('d/m/Y') }}
                             </td>
                             <td class="px-6 py-3 text-sm text-gray-600">{{ $item->tipo ?? '—' }}</td>
-                            <td class="px-6 py-3 text-sm text-gray-600">{{ $item->puntaje ?? '—' }}%</td>
+                            <td class="px-6 py-3 text-sm text-gray-700">
+                                @if(is_numeric($item->puntaje))
+                                    <div class="flex flex-col">
+                                        <span class="font-semibold">{{ $item->puntaje }}%</span>
+
+                                        @php $nivel = $this->interpretacionPuntaje($item->puntaje); @endphp
+
+                                        <span class="
+                                            mt-1 text-xs font-semibold px-2 py-1 rounded-full w-fit
+                                            @if($nivel === 'Excelente') bg-green-100 text-green-700
+                                            @elseif($nivel === 'Muy Bueno') bg-blue-100 text-blue-700
+                                            @elseif($nivel === 'Bueno') bg-yellow-100 text-yellow-700
+                                            @elseif($nivel === 'Suficiente') bg-orange-100 text-orange-700
+                                            @else bg-red-100 text-red-700
+                                            @endif
+                                        ">
+                                            {{ $nivel }}
+                                        </span>
+                                    </div>
+                                @else
+                                    <span class="text-gray-500">{{ $item->puntaje }}</span>
+                                @endif
+                            </td>
                             <td class="px-6 py-3 text-sm text-gray-600 truncate max-w-xs">{{ $item->comentarios ?? '—' }}</td>
                             <td class="px-6 py-3 text-center flex justify-center gap-3">
                                 <button wire:click="edit({{ $item->id }})"
@@ -214,7 +236,7 @@
                     {{-- Tipo --}}
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Tipo de Evaluación</label>
-                        <select wire:model="tipo"
+                        <select wire:model.live="tipo"
                             class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
                             <option value="">Seleccione tipo</option>
                             @foreach ($tipos as $t)
@@ -224,13 +246,58 @@
                         @error('tipo') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    {{-- Puntaje --}}
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Puntaje (%)</label>
-                        <input type="number" wire:model="puntaje" min="0" max="100" step="0.01"
-                            class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        @error('puntaje') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                    </div>
+                    @if($tipo && isset($this->tiposEvaluacion[$tipo]))
+                        @php $config = $this->tiposEvaluacion[$tipo]; @endphp
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                Puntaje / Nivel
+                            </label>
+
+                            {{-- NUMÉRICO --}}
+                            @if($config['tipo'] === 'numero')
+                                <input 
+                                    type="number"
+                                    wire:model.live="puntaje"
+                                    min="{{ $config['min'] }}"
+                                    max="{{ $config['max'] }}"
+                                    step="1"
+                                    class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                >
+                                <p class="text-xs text-gray-500 mt-1">
+                                    Rango permitido: {{ $config['min'] }} - {{ $config['max'] }}
+                                </p>
+                            @else
+                                <select 
+                                    wire:model.live="puntaje"
+                                    class="mt-1 w-full border border-gray-300 rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                >
+                                    <option value="">Seleccione nivel</option>
+                                    @foreach($config['opciones'] as $opt)
+                                        <option value="{{ $opt }}">{{ $opt }}</option>
+                                    @endforeach
+                                </select>
+                            @endif
+
+                            @error('puntaje') 
+                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p> 
+                            @enderror
+                        </div>
+                    @endif
+
+                    {{-- Interpretación en tiempo real --}}
+                    @if(is_numeric($puntaje))
+                        <p class="mt-2 text-sm font-semibold
+                            @if($puntaje >= 90) text-green-700
+                            @elseif($puntaje >= 80) text-blue-700
+                            @elseif($puntaje >= 70) text-yellow-700
+                            @elseif($puntaje >= 60) text-orange-700
+                            @else text-red-700
+                            @endif
+                        ">
+                            Interpretación: {{ $this->interpretacionPuntaje($puntaje) }}
+                        </p>
+                    @endif
 
                     {{-- Comentarios --}}
                     <div>

@@ -22,13 +22,39 @@ class FormEvaluacion extends Component
     public $comentarios;
     public $modalOpen = false;
 
-    protected $rules = [
-        'usuario_id' => 'required|exists:usuarios,id',
-        'fecha' => 'required|date',
-        'tipo' => 'required|string|max:255',
-        'puntaje' => 'required|numeric|min:0|max:100',
-        'comentarios' => 'nullable|string|max:1000',
+    public $tiposEvaluacion = [
+        'Técnica' => ['tipo' => 'numero', 'min' => 0, 'max' => 100],
+        'Psicológica' => ['tipo' => 'numero', 'min' => 0, 'max' => 100],
+        'Idiomas' => ['tipo' => 'select', 'opciones' => ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']],
+        'Excel / Office' => ['tipo' => 'select', 'opciones' => ['Básico', 'Intermedio', 'Avanzado']],
+        'Case Study' => ['tipo' => 'numero', 'min' => 0, 'max' => 10],
+        'Assessment Center' => ['tipo' => 'numero', 'min' => 0, 'max' => 100],
+        'Coding Challenge' => ['tipo' => 'numero', 'min' => 0, 'max' => 100],
     ];
+
+    protected function rules()
+    {
+        $rules = [
+            'usuario_id' => 'required|exists:usuarios,id',
+            'fecha' => 'required|date',
+            'tipo' => 'required|string|max:255',
+            'comentarios' => 'nullable|string|max:1000',
+        ];
+
+        if (isset($this->tiposEvaluacion[$this->tipo])) {
+            $config = $this->tiposEvaluacion[$this->tipo];
+
+            if ($config['tipo'] === 'numero') {
+                $rules['puntaje'] = 'required|numeric|min:' . $config['min'] . '|max:' . $config['max'];
+            } else {
+                $rules['puntaje'] = 'required|string';
+            }
+        } else {
+            $rules['puntaje'] = 'required';
+        }
+
+        return $rules;
+    }
 
     protected $messages = [
         'usuario_id.required' => 'Seleccione un evaluador.',
@@ -40,6 +66,22 @@ class FormEvaluacion extends Component
     public function mount(Postulacion $postulacion)
     {
         $this->postulacion = $postulacion;
+    }
+
+    public function updatedTipo()
+    {
+        $this->puntaje = '';
+    }
+
+    public function interpretacionPuntaje($puntaje)
+    {
+        if (!is_numeric($puntaje)) return null;
+
+        if ($puntaje >= 90) return 'Excelente';
+        if ($puntaje >= 80) return 'Muy Bueno';
+        if ($puntaje >= 70) return 'Bueno';
+        if ($puntaje >= 60) return 'Suficiente';
+        return 'Insuficiente';
     }
 
     public function resetForm()
@@ -59,7 +101,6 @@ class FormEvaluacion extends Component
         $this->modalOpen = true;
     }
 
-    // Guardar
     public function save()
     {
         $this->validate();
@@ -81,7 +122,6 @@ class FormEvaluacion extends Component
         session()->flash('message', 'Evaluación guardada correctamente.');
     }
 
-    // Editar
     public function edit($id)
     {
         $evaluacion = EvaluacionPostulante::where('postulacion_id', $this->postulacion->id)->findOrFail($id);
@@ -95,7 +135,7 @@ class FormEvaluacion extends Component
         $this->modalOpen = true;
     }
 
-    // Eliminar
+    // ELIMINAR
     public function delete($id)
     {
         EvaluacionPostulante::where('postulacion_id', $this->postulacion->id)->findOrFail($id)->delete();
@@ -110,8 +150,9 @@ class FormEvaluacion extends Component
                 ->where('postulacion_id', $this->postulacion->id)
                 ->orderBy('fecha', 'desc')
                 ->paginate(5),
+
             'evaluadores' => Usuario::activos()->orderBy('nombre')->get(),
-            'tipos' => ['Técnica', 'Psicológica', 'Médica', 'General'], // 🔹 tipos predefinidos
+            'tipos' => array_keys($this->tiposEvaluacion),
         ]);
     }
 }

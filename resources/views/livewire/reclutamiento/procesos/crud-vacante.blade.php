@@ -86,13 +86,25 @@
             </select>
         </div>
 
-        <div wire:ignore class="md:col-span-2">
-            <label for="rango_fecha" class="block text-sm font-semibold text-gray-700 mb-1">Rango de fechas</label>
+        <div wire:ignore class="w-full md:w-48">
+            <label for="rango_fecha" class="block text-sm font-medium text-gray-700 mb-1">Rango de fechas</label>
             <input type="text" id="rango_fecha" placeholder="Ingrese intervalo"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none">
+        </div>
+
+        <div class="w-full md:w-56">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Ordenar por</label>
+            <select 
+                wire:model.live="orden"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+            >
+                <option value="fecha_desc">Fecha de publicación</option>
+                <option value="cargo_asc">Cargo (A - Z)</option>
+                <option value="postulaciones_desc">Número de postulaciones</option>
+                <option value="fecha_cierre_asc">Fecha de cierre</option>
+            </select>
         </div>
     </div>
-
 
 
     @if (session()->has('message'))
@@ -106,6 +118,7 @@
             </div>
         </div>
     @endif
+
 
     {{-- Tabla --}}
     <div class="bg-white rounded-2xl shadow-lg p-6">

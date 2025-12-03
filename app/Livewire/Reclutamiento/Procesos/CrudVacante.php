@@ -5,6 +5,7 @@ namespace App\Livewire\Reclutamiento\Procesos;
 use App\Models\Vacante;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Carbon\Carbon;
 
 class CrudVacante extends Component
 {
@@ -20,7 +21,14 @@ class CrudVacante extends Component
     public $fecha_desde;
     public $fecha_hasta;
 
+    public $orden = 'fecha_desc'; // Orden por defecto
+
     public $isModalOpen = false;
+
+    public function updatingOrden()
+    {
+        $this->resetPage();
+    }
 
     protected $rules = [
         'cargo' => 'required|string|max:255|regex:/^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s]+$/',
@@ -50,46 +58,71 @@ public $fecha_fin;
 public function updatingFechaInicio() { $this->resetPage(); }
 public function updatingFechaFin() { $this->resetPage(); }
 
-public function render()
-{
-    $query = Vacante::query();
+    public function render()
+    {
 
-    // FILTRO BÚSQUEDA
-    if ($this->search) {
-        $query->where(function ($q) {
-            $q->where('cargo', 'like', '%' . $this->search . '%')
-                ->orWhere('descripcion', 'like', '%' . $this->search . '%')
-                ->orWhere('requisitos', 'like', '%' . $this->search . '%');
-        });
+        Vacante::whereNotNull('fecha_cierre')
+        ->where('fecha_cierre', '<', now())
+        ->where('estado', 1)
+        ->update(['estado' => 2]);
+
+        $query = Vacante::query();
+
+        // FILTRO BÚSQUEDA
+        if ($this->search) {
+            $query->where(function ($q) {
+                $q->where('cargo', 'like', '%' . $this->search . '%')
+                    ->orWhere('descripcion', 'like', '%' . $this->search . '%')
+                    ->orWhere('requisitos', 'like', '%' . $this->search . '%');
+            });
+        }
+
+        // 🎯 FILTRO ESTADO
+        if ($this->filtro_estado !== '') {
+            $query->where('estado', $this->filtro_estado);
+        }
+
+        // 📅 FILTROS DE FECHA
+        if ($this->fecha_inicio) {
+            $query->whereDate('fecha_publicacion', '>=', $this->fecha_inicio);
+        }
+        if ($this->fecha_fin) {
+            $query->whereDate('fecha_publicacion', '<=', $this->fecha_fin);
+        }
+
+        /* ✅ ORDENAMIENTO DINÁMICO */
+        switch ($this->orden) {
+            case 'cargo_asc':
+                $query->orderBy('cargo', 'asc');
+                break;
+
+            case 'postulaciones_desc':
+                $query->withCount('postulaciones')
+                    ->orderBy('postulaciones_count', 'desc');
+                break;
+
+            case 'fecha_cierre_asc':
+                $query->orderBy('fecha_cierre', 'asc');
+                break;
+
+            default: // fecha_desc
+                $query->orderBy('fecha_publicacion', 'desc');
+                break;
+        }
+
+        $vacantes = $query->paginate(6);
+
+        $contadorActivas = (clone $query)->where('estado', 1)->count();
+        $contadorCerradas = (clone $query)->where('estado', 2)->count();
+        $contadorCanceladas = (clone $query)->where('estado', 3)->count();
+
+        return view('livewire.reclutamiento.procesos.crud-vacante', [
+            'vacantes' => $vacantes,
+            'contadorActivas' => $contadorActivas,
+            'contadorCerradas' => $contadorCerradas,
+            'contadorCanceladas' => $contadorCanceladas,
+        ]);
     }
-
-    // FILTRO ESTADO
-    if ($this->filtro_estado !== '') {
-        $query->where('estado', $this->filtro_estado);
-    }
-
-    // FILTRO FECHAS
-    if ($this->fecha_inicio) {
-        $query->whereDate('fecha_publicacion', '>=', $this->fecha_inicio);
-    }
-
-    if ($this->fecha_fin) {
-        $query->whereDate('fecha_publicacion', '<=', $this->fecha_fin);
-    }
-
-    $vacantes = $query->latest()->paginate(6);
-
-    $contadorActivas = (clone $query)->where('estado', 1)->count();
-    $contadorCerradas = (clone $query)->where('estado', 2)->count();
-    $contadorCanceladas = (clone $query)->where('estado', 3)->count();
-
-    return view('livewire.reclutamiento.procesos.crud-vacante', [
-        'vacantes' => $vacantes,
-        'contadorActivas' => $contadorActivas,
-        'contadorCerradas' => $contadorCerradas,
-        'contadorCanceladas' => $contadorCanceladas,
-    ]);
-}
 
     public function updatingSearch()         { $this->resetPage(); }
     public function updatingFiltroEstado()   { $this->resetPage(); }
