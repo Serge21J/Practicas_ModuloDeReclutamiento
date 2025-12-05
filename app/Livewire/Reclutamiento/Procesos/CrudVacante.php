@@ -68,7 +68,6 @@ public function updatingFechaFin() { $this->resetPage(); }
 
         $query = Vacante::query();
 
-        // FILTRO BÚSQUEDA
         if ($this->search) {
             $query->where(function ($q) {
                 $q->where('cargo', 'like', '%' . $this->search . '%')
@@ -77,12 +76,10 @@ public function updatingFechaFin() { $this->resetPage(); }
             });
         }
 
-        // 🎯 FILTRO ESTADO
         if ($this->filtro_estado !== '') {
             $query->where('estado', $this->filtro_estado);
         }
 
-        // 📅 FILTROS DE FECHA
         if ($this->fecha_inicio) {
             $query->whereDate('fecha_publicacion', '>=', $this->fecha_inicio);
         }
@@ -90,7 +87,6 @@ public function updatingFechaFin() { $this->resetPage(); }
             $query->whereDate('fecha_publicacion', '<=', $this->fecha_fin);
         }
 
-        /* ✅ ORDENAMIENTO DINÁMICO */
         switch ($this->orden) {
             case 'cargo_asc':
                 $query->orderBy('cargo', 'asc');
