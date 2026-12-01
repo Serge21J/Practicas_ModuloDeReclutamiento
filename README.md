@@ -22,7 +22,7 @@ El módulo cubre el ciclo completo de un postulante dentro del proceso de selecc
 * **Backend:** Laravel (PHP)
 * **Frontend reactivo:** Livewire
 * **Estilos y empaquetado:** Tailwind CSS, Vite
-* **Base de datos:** MySQL / PostgreSQL *(ajustar según tu configuración)*
+* **Base de datos:** MySQL / PostgreSQL
 
 ---
 
