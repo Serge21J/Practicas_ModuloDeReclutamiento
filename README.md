@@ -33,10 +33,3 @@ El módulo cubre el ciclo completo de un postulante dentro del proceso de selecc
 * PHP >= 8.1 y Composer
 * Node.js >= 18 y npm
 * Base de datos configurada (MySQL, PostgreSQL o SQLite)
-
-### Instalación paso a paso
-
-1. **Clonar el repositorio:**
-   ```bash
-   git clone [https://github.com/tu-usuario/tu-repositorio.git](https://github.com/tu-usuario/tu-repositorio.git)
-   cd tu-repositorio
